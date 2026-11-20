@@ -60,6 +60,26 @@ export async function createGeneration(request: string, turnstileToken: string, 
   return body.job_id
 }
 
+/** "Try another look": same words, a new design, no AI call. Returns the new render job's id (poll it like any job). */
+export async function restyleGeneration(jobId: string, turnstileToken: string, signal: AbortSignal): Promise<string> {
+  let res: Response
+  try {
+    res = await fetch(`${BUILDER_API}/v1/guest/generations/${encodeURIComponent(jobId)}/restyle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ turnstile_token: turnstileToken }),
+      signal,
+    })
+  } catch (error) {
+    if (signal.aborted) throw error
+    throw new BuilderError('network')
+  }
+  if (!res.ok) throw new BuilderError(await codeFrom(res))
+  const body = (await res.json()) as { job_id?: string }
+  if (!body.job_id) throw new BuilderError('unknown')
+  return body.job_id
+}
+
 export async function fetchJob(jobId: string, signal: AbortSignal): Promise<JobView> {
   const res = await fetch(`${BUILDER_API}/v1/guest/jobs/${encodeURIComponent(jobId)}`, { signal })
   if (!res.ok) throw new BuilderError(await codeFrom(res))

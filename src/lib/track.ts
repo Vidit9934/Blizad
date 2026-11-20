@@ -14,6 +14,9 @@ export type TrackedEvent =
   | 'builder_start'
   | 'builder_success'
   | 'builder_fail'
+  | 'builder_restyle'
+  | 'builder_restyle_success'
+  | 'builder_restyle_fail'
 
 // `builder_error` is an error code such as `quality_failed`. The builder's description text must never be passed here.
 type Params = Partial<Record<'service_name' | 'lead_type' | 'cta_position' | 'page_path' | 'builder_error', string>>

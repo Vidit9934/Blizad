@@ -29,10 +29,12 @@ function Elapsed({ since }: { since: number }) {
 }
 
 export function Component() {
-  const { state, start, reset } = useGeneration()
+  const { state, start, restyle, reset } = useGeneration()
   const [text, setText] = useState('')
   const [token, setToken] = useState<string | null>(null)
   const [checkKey, setCheckKey] = useState(0)
+  const [lookToken, setLookToken] = useState<string | null>(null)
+  const [lookKey, setLookKey] = useState(0)
   const [problem, setProblem] = useState('')
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
   const uid = useId()
@@ -60,6 +62,18 @@ export function Component() {
     setProblem('')
     void start(brief, token)
     setToken(null) // single-use: the next attempt gets a fresh one
+  }
+
+  // The result view has its own check for "Try another look"; refresh it after every restyle attempt (single-use).
+  const restyleStatus = phase === 'done' ? state.restyle.status : 'idle'
+  useEffect(() => {
+    if (restyleStatus !== 'working') setLookKey((n) => n + 1)
+  }, [restyleStatus])
+
+  const anotherLook = () => {
+    if (!lookToken || restyleStatus === 'working') return
+    void restyle(lookToken)
+    setLookToken(null)
   }
 
   const showForm = phase === 'idle' || phase === 'failed'
@@ -203,8 +217,35 @@ export function Component() {
                 </div>
               </div>
 
-              <div className="builder-frame" data-device={device} data-product-screen>
+              <div className="panel builder-look">
+                <div className="builder-look__check">
+                  <span className="visually-hidden">{copy.lookCheck}</span>
+                  <Turnstile siteKey={TURNSTILE_SITE_KEY} onToken={setLookToken} resetKey={lookKey} />
+                </div>
+                <div className="builder-look__action">
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={anotherLook}
+                    disabled={!lookToken || state.restyle.status === 'working'}
+                    aria-busy={state.restyle.status === 'working'}
+                  >
+                    {copy.anotherLook}
+                  </button>
+                  <p className="builder-hint" role="status" aria-live="polite">
+                    {state.restyle.status === 'working' ? copy.restyling : copy.anotherLookNote}
+                  </p>
+                </div>
+                {state.restyle.status === 'failed' && (
+                  <div role="alert" className="builder-alert">
+                    {state.restyle.message}
+                  </div>
+                )}
+              </div>
+
+              <div className="builder-frame" data-device={device} data-product-screen data-busy={state.restyle.status === 'working' || undefined}>
                 <iframe
+                  key={state.previewUrl}
                   title="Your generated website"
                   src={state.previewUrl}
                   sandbox="allow-scripts allow-same-origin"

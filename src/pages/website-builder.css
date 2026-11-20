@@ -272,6 +272,32 @@
   align-items: center;
 }
 
+/* "Try another look": the human check, the action and its status sit in one row above the preview. */
+.builder-look {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  margin-bottom: var(--s3);
+}
+.builder-look__action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+.builder-look__action .builder-hint {
+  margin: 0;
+}
+.builder-look .builder-alert {
+  flex-basis: 100%;
+}
+/* While a new look builds, the current preview stays visible but reads as "about to change". */
+.builder-frame[data-busy] iframe {
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
 @media (max-width: 640px) {
   /* The frame is already phone-sized here, so the toggle would do nothing. */
   .builder-toggle {
@@ -284,7 +310,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .builder-row > .btn {
+  .builder-row > .btn,
+  .builder-look__action > .btn {
     width: 100%;
   }
 }
@@ -292,5 +319,8 @@
 @media (prefers-reduced-motion: reduce) {
   .builder-stage[data-status='active'] .builder-stage__dot {
     animation: none;
+  }
+  .builder-frame[data-busy] iframe {
+    transition: none;
   }
 }
