@@ -1,0 +1,73 @@
+/* v4 "proof you can see": shared styles for client band, roster, campaign frames and duotone images. */
+
+/* Static grain tile. Normal blending on purpose: mix-blend-mode on grain cut scrolling to 20–30fps (CLAUDE.md). */
+.grain-tile {
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Image entrances use `data-reveal="image"` from src/motion/useSceneReveals.ts (GSAP, motion-ok only). */
+
+/* Roster: the floating image shows only on wide screens with a fine pointer and motion accepted;
+   everywhere else (touch, narrow, reduced motion) the inline avatar in each row is the image. */
+.roster-float {
+  display: none;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .roster-float {
+    display: block;
+  }
+  .roster-inline {
+    display: none;
+  }
+}
+
+/* Client chip: greyscale avatar → colour on hover */
+.client-chip img {
+  filter: grayscale(1);
+  transition: filter 0.5s;
+}
+.client-chip:hover img {
+  filter: grayscale(0);
+}
+@media (hover: none) {
+  .client-chip img {
+    filter: none;
+  }
+}
+
+/* Campaign gallery: native swipe row unless pinned */
+.campaigns__track {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-inline: var(--gutter);
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+.campaigns__track > * {
+  scroll-snap-align: start;
+}
+.campaigns--pinned .campaigns__track {
+  overflow: visible;
+  width: max-content;
+  scroll-snap-type: none;
+  /* own compositor layer: the scrubbed translate must not repaint the large blurred frame shadows
+     every scroll frame (measured: median frame 16.7ms → 33ms at 1024 without this) */
+  will-change: transform;
+}
+.campaigns--pinned {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+@media (max-width: 767px) {
+  .campaigns__track {
+    flex-direction: column;
+    overflow: visible;
+    gap: 56px;
+  }
+}

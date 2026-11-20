@@ -1,6 +1,7 @@
 import { LoopBand } from '@/components/ui/LoopBand'
 import { BoltGlyph } from '@/components/ui/Glyphs'
 import type { Aisle } from '@/content/offerings'
+import { useMarqueeHover } from '@/lib/useMarqueeHover'
 import './market.css'
 
 const ROW_1: [string, Aisle][] = [
@@ -35,8 +36,9 @@ function Row({ items, reverse, seconds }: { items: [string, Aisle][]; reverse?: 
 
 /** Giant outlined offering names. Duplicate track is aria-hidden inside Marquee; this band is decorative breadth. */
 export function OfferingMarquee() {
+  const band = useMarqueeHover<HTMLElement>({ slow: 0.25 })
   return (
-    <section className="offer-band" aria-label="Everything on offer">
+    <section ref={band} className="offer-band" aria-label="Everything on offer">
       <Row items={ROW_1} seconds={50} />
       <Row items={ROW_2} seconds={60} reverse />
     </section>

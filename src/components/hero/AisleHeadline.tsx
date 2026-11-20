@@ -1,39 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/cn'
-import { AISLES, AISLE_ORDER, OFFERINGS, type Aisle } from '@/content/offerings'
+import { AISLES, AISLE_ORDER, type Aisle } from '@/content/offerings'
 import { useMarketplace } from '@/components/marketplace/store'
 import { story } from '@/components/immersive/story'
+import { AisleFan } from './AisleFan'
 
 const EASE = [0.22, 1, 0.36, 1] as const
-
-function Fan({ aisle }: { aisle: Aisle }) {
-  const items = OFFERINGS.filter((o) => o.aisle === aisle).slice(0, 3)
-  return (
-    <div aria-hidden className="pointer-events-none absolute left-[calc(100%+2.5rem)] top-1/2 hidden h-0 w-[300px] lg:block">
-      {items.map((o, i) => (
-        <motion.div
-          key={o.id}
-          initial={{ opacity: 0, x: -30, rotate: 0, y: 0 }}
-          animate={{ opacity: 1, x: i * 46, rotate: (i - 1) * 8, y: (i - 1) * 14 }}
-          exit={{ opacity: 0, x: -20, transition: { duration: 0.2 } }}
-          transition={{ duration: 0.55, ease: EASE, delay: i * 0.06 }}
-          className="absolute left-0 top-0 w-[240px] origin-bottom-left -translate-y-1/2 rounded-card border border-line-strong bg-elev p-5 font-sans normal-case tracking-normal"
-          style={{ zIndex: 3 - i }}
-        >
-          <span className={cn('absolute inset-x-5 top-0 h-px', AISLES[aisle].stripe)} />
-          <p className={cn('font-mono text-xs uppercase tracking-widest', AISLES[aisle].text)}>{AISLES[aisle].label}</p>
-          <p className="mt-3 font-display text-xl font-semibold leading-tight tracking-tight">{o.name}</p>
-          <p className="mt-2 text-sm text-muted">{o.outcome}</p>
-        </motion.div>
-      ))}
-    </div>
-  )
-}
 
 /**
  * MARKETING. / TECH. / TOOLS. — the h1. Text is in the server HTML at its final position;
  * the rise-from-mask entrance only runs on the client once `ready`.
+ * v4: ONE AisleFan for the whole headline, rendered outside the overflow-hidden <a> and the
+ * w-fit <span>, placed by measuring the hovered word (see AisleFan).
  */
 export function AisleHeadline({ ready = true }: { ready?: boolean }) {
   // Server HTML (and no-JS / reduced motion) shows the final state; the mask entrance arms only after hydration.
@@ -45,17 +24,26 @@ export function AisleHeadline({ ready = true }: { ready?: boolean }) {
   const [hover, setHoverState] = useState<Aisle | null>(null)
   const setHover = (a: Aisle | null) => {
     setHoverState(a)
-    story.hoverAisle = a // also tints the 3D bolt
+    story.hoverAisle = a // also tints the 3D bolt and makes it step back
   }
   const { goToAisle } = useMarketplace()
+  const h1 = useRef<HTMLHeadingElement>(null)
+  const words = useRef<Record<Aisle, HTMLAnchorElement | null>>({ marketing: null, tech: null, tools: null })
+  const getBox = useCallback(() => h1.current, [])
+  const getWord = useCallback(() => (hover ? words.current[hover] : null), [hover])
+
   return (
     <h1
+      ref={h1}
       className="relative font-display font-bold uppercase leading-[0.84] tracking-[-0.045em]"
       aria-label="Marketing, tech and tools. Built for momentum."
     >
       {AISLE_ORDER.map((aisle, i) => (
         <span key={aisle} className="relative block w-fit" aria-hidden>
           <a
+            ref={(el) => {
+              words.current[aisle] = el
+            }}
             href="/#marketplace"
             onClick={(e) => {
               e.preventDefault()
@@ -88,9 +76,9 @@ export function AisleHeadline({ ready = true }: { ready?: boolean }) {
               </motion.span>
             </motion.span>
           </a>
-          <AnimatePresence>{hover === aisle && <Fan aisle={aisle} />}</AnimatePresence>
         </span>
       ))}
+      <AnimatePresence>{hover && <AisleFan key={hover} aisle={hover} getWord={getWord} getBox={getBox} />}</AnimatePresence>
     </h1>
   )
 }

@@ -9,10 +9,10 @@ const BASE = process.env.QA_URL ?? 'http://localhost:4173'
 const reduced = process.argv.includes('--reduced')
 const only = process.argv.find((arg) => arg.startsWith('--only='))?.split('=')[1]
 const widths = [1440, 1024, 390].filter((w) => !only || String(w) === only)
-const routes = ['/', '/services', '/services/seo-geo-aeo', '/services/web-development', '/work', '/about', '/contact', '/privacy', '/404']
+const routes = ['/', '/services', '/services/seo-geo-aeo', '/services/web-development', '/work', '/about', '/contact', '/website-builder', '/privacy', '/404']
 const SCENES = 'main > section, main > header, main > .pin-spacer > section'
 // v10 (DESIGN.md): shelf = product catalogue, tools = product demo cards, founders = real bios, proof/FAQ per checklist, builds = gallery titles.
-const EXEMPT = ['proof2', 'faq2', 'builds', 'marketplace-scene', 'tools-scene', 'founders2']
+const EXEMPT = ['proof2', 'faq2', 'builds', 'marketplace-scene', 'tools-scene', 'founders2', 'campaigns']
 const WORD_CEILING = 65
 const out = `qa-output/${reduced ? 'reduced' : 'full'}`
 await mkdir(out, { recursive: true })
@@ -148,7 +148,7 @@ for (const width of widths) {
     // parent never shows up in scrollWidth, so check text and controls directly.
     const clipped = await page.evaluate(() =>
       [...document.querySelectorAll('main h1, main h2, main h3, main p, main a, main button, main input')]
-        .filter((el) => !el.closest('.builds__track, .visually-hidden, [hidden]'))
+        .filter((el) => !el.closest('.builds__track, .campaigns__track, .visually-hidden, [hidden]'))
         .filter((el) => {
           const r = el.getBoundingClientRect()
           return r.width > 0 && (r.right > window.innerWidth + 1 || r.left < -1)

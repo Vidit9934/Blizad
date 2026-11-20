@@ -114,7 +114,7 @@ export function Nav() {
                 window.clearTimeout(closeTimer.current) // a pending hover-close must not undo this
                 setMenuOpen((open) => (mouseWithHover ? true : !open))
               }}
-              data-active={['/marketing', '/tech', '/tools'].some(isActive) || undefined}
+              data-active={['/marketing', '/tech', '/tools', '/website-builder'].some(isActive) || undefined}
             >
               Marketplace
               <Icon name="chevron" size={16} className="nav__chevron" />

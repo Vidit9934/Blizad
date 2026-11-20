@@ -1,0 +1,296 @@
+/* /website-builder. Tools aisle: spark in small doses. Transform and opacity only, no blur, no bounce. */
+
+.builder {
+  display: grid;
+  gap: var(--s4);
+}
+
+/* Focus moves here on state changes; keep the target clear of the fixed nav. */
+.builder-progress,
+.builder-alert,
+.builder-result h3 {
+  scroll-margin-top: calc(var(--nav-offset) + 24px);
+}
+
+.builder-progress:focus-visible {
+  outline: none;
+}
+
+.builder h3 {
+  font-size: var(--step-title);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.builder-form,
+.builder-off,
+.builder-progress,
+.builder-cta {
+  display: grid;
+  gap: var(--s3);
+  max-width: 880px;
+}
+
+.builder-form .field textarea {
+  min-height: 140px;
+  font-size: var(--step-lead);
+  line-height: 1.5;
+}
+
+.builder-hint {
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+.builder-consent {
+  color: var(--muted);
+  font-size: var(--step-micro);
+  max-width: 62ch;
+}
+
+.builder-alert {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid #ff7a7a;
+  color: #ffd0d0;
+  font-size: var(--step-small);
+}
+
+.builder-alert:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Example briefs: quiet pills that fill the box; real buttons, so they are keyboard-reachable. */
+.builder-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.builder-example {
+  max-width: 100%;
+  padding: 8px 14px;
+  border: 1px solid var(--midnight-line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--step-small);
+  text-align: left;
+  transition:
+    border-color var(--t-hover) var(--ease-hover),
+    color var(--t-hover) var(--ease-hover);
+}
+
+.builder-example:hover {
+  border-color: var(--spark);
+  color: var(--spark);
+}
+
+.builder-example:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.builder-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.builder-check {
+  min-height: 65px; /* the widget's own height, so the layout does not jump when it loads */
+}
+
+/* ---------- Progress ---------- */
+
+.builder-progress__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.builder-elapsed {
+  font-family: var(--font-mono);
+  font-size: var(--step-small);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.builder-stages {
+  display: grid;
+  gap: var(--s2);
+}
+
+.builder-stage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: var(--step-lead);
+  transition: color var(--t-hover) var(--ease-hover);
+}
+
+.builder-stage[data-status='active'] {
+  color: var(--ink);
+}
+
+.builder-stage[data-status='done'] {
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+
+.builder-stage__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid currentcolor;
+  transition: background-color var(--t-hover) var(--ease-hover);
+}
+
+.builder-stage[data-status='done'] .builder-stage__dot {
+  background: var(--spark);
+  border-color: var(--spark);
+}
+
+.builder-stage[data-status='active'] .builder-stage__dot {
+  background: var(--spark);
+  border-color: var(--spark);
+  animation: builder-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes builder-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.builder-bar {
+  height: 3px;
+  border-radius: 3px;
+  background: var(--midnight-line);
+  overflow: hidden;
+}
+
+.builder-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--spark);
+  transform-origin: left center;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Result ---------- */
+
+.builder-result {
+  display: grid;
+  gap: var(--s3);
+}
+
+.builder-result__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.builder-result__head h3:focus-visible {
+  outline: none;
+}
+
+.builder-result__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.builder-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--midnight-line);
+  border-radius: var(--r-pill);
+}
+
+.builder-toggle button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--step-small);
+  transition:
+    background-color var(--t-hover) var(--ease-hover),
+    color var(--t-hover) var(--ease-hover);
+}
+
+.builder-toggle button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--ink-dark);
+}
+
+.builder-toggle button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The site itself, framed by width only: no fake browser chrome. */
+.builder-frame {
+  width: 100%;
+  margin-inline: auto;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  border: 1px solid var(--midnight-line);
+  background: var(--midnight-raised);
+  transition: max-width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.builder-frame[data-device='phone'] {
+  max-width: 390px;
+}
+
+.builder-frame iframe {
+  display: block;
+  width: 100%;
+  height: clamp(520px, 78vh, 920px);
+  border: 0;
+  background: var(--midnight-raised);
+}
+
+.builder-cta {
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  /* The frame is already phone-sized here, so the toggle would do nothing. */
+  .builder-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .builder-cta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .builder-row > .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .builder-stage[data-status='active'] .builder-stage__dot {
+    animation: none;
+  }
+}

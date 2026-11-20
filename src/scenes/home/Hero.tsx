@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AisleHeadline } from '@/components/hero/AisleHeadline'
 import { AskBar } from '@/components/marketplace/AskBar'
+import { TrustStack } from '@/components/proof/ClientBand'
 import { RotatingBadge } from '@/components/ui/RotatingBadge'
 import { BoltFallback } from '@/components/immersive/BoltFallback'
 import { site } from '@/content/site'
@@ -25,6 +26,8 @@ export function Hero() {
       <div className="hero2__inner">
         <div className="hero2__top font-mono text-xs uppercase tracking-widest text-muted">
           <span>Blizad — the growth marketplace</span>
+          {/* v4: first proof, above the fold at every size (the AskBar row sits on the fold at 1440×900) */}
+          <TrustStack className="font-sans normal-case tracking-normal" />
           {site.statusLine.confirmed && (
             <span className="inline-flex items-center gap-2">
               <span className="hero2__dot" aria-hidden />

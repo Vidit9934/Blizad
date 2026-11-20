@@ -2,12 +2,12 @@ import { BuildStage } from '@/components/marketplace/BuildStage'
 import { site } from '@/content/site'
 import './market.css'
 
-const builderUrl = (import.meta.env.VITE_BUILDER_URL as string | undefined) ?? '/contact'
+const builderUrl = (import.meta.env.VITE_BUILDER_URL as string | undefined) ?? '/website-builder'
 
 export function ToolsSpotlight() {
   return (
     <section className="tools-scene container-x section-y" aria-labelledby="tools-title" id="tools">
-      <p className="eyebrow">04 — Tools</p>
+      <p className="eyebrow">05 — Tools</p>
       {/* avoid-ai-design-ignore: SD5 - brief-mandated accent phrase, owner-approved v10 */}
       <h2 id="tools-title" className="display mt-4">
         Use it yourself. <span className="text-spark">Today.</span>

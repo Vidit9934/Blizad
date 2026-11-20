@@ -88,9 +88,11 @@ function Shards({ lite }: { lite: boolean }) {
     const sp = story.stage === 'split' && !mobile ? THREE.MathUtils.smoothstep(story.split, 0.05, 0.55) : 0
     const t = state.clock.elapsedTime
 
-    g.position.x = damp(g.position.x, mobile ? 0 : pose.x, 3, dt)
+    // v4: while an aisle word is hovered, the bolt steps back so the dealt cards own the moment
+    const recede = story.stage === 'hero' && story.hoverAisle && !mobile ? 1 : 0
+    g.position.x = damp(g.position.x, mobile ? 0 : pose.x + recede * 0.55, 3, dt)
     g.position.y = damp(g.position.y, (mobile ? (story.stage === 'hero' ? 1.05 : story.stage === 'manifesto' ? 1.55 : pose.y) : pose.y) + Math.sin(t * 0.9) * 0.06, 3, dt)
-    g.scale.setScalar(damp(g.scale.x, mobile ? pose.s * (story.stage === 'manifesto' ? 0.45 : 0.7) : pose.s, 3, dt))
+    g.scale.setScalar(damp(g.scale.x, mobile ? pose.s * (story.stage === 'manifesto' ? 0.45 : 0.7) : pose.s * (1 - recede * 0.22), 3, dt))
     g.rotation.y = damp(g.rotation.y, story.pointer.x * 0.45 + Math.sin(t * 0.35) * 0.35 * (1 - sp), 4, dt)
     g.rotation.x = damp(g.rotation.x, story.pointer.y * 0.25, 4, dt)
 
@@ -147,7 +149,7 @@ function Shards({ lite }: { lite: boolean }) {
                 distortionScale={0.3}
                 temporalDistortion={0.08}
                 samples={2}
-                resolution={192}
+                resolution={512}
                 backside
                 backsideThickness={0.2}
               />

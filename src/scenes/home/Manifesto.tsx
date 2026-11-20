@@ -27,7 +27,7 @@ export function Manifesto() {
   return (
     <section ref={ref} data-surface="accent" data-tint="#2B4BFF" data-3d="manifesto" className="manifesto container-x" aria-labelledby="manifesto-title">
       <div className="manifesto__text">
-        <p className="eyebrow manifesto__eyebrow">05 — Why one counter</p>
+        <p className="eyebrow manifesto__eyebrow">06 — Why one counter</p>
         <h2 id="manifesto-title" className="sr-only">
           Why one counter
         </h2>

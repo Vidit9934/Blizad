@@ -44,6 +44,7 @@
   gap: clamp(20px, 3vw, 48px);
   padding-right: clamp(20px, 3vw, 48px);
 }
+/* avoid-ai-design-ignore: C6 - a solid --fg fill wipe, not a gradient; background-clip is the mechanism */
 .offer-word {
   font-family: var(--ff-display);
   font-weight: 600;
@@ -53,16 +54,32 @@
   letter-spacing: -0.03em;
   color: transparent;
   -webkit-text-stroke: 1.5px color-mix(in oklab, var(--fg) 70%, transparent);
-  transition: color 0.4s;
+  /* v4: per-word fill that rises from the baseline inside the outline (paint only, zero layout shift). */
+  background: linear-gradient(var(--fg), var(--fg)) 0 100% / 100% 0% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-size 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   white-space: nowrap;
 }
-.offer-row:hover .offer-word {
-  color: var(--fg);
+.offer-item:hover .offer-word {
+  background-size: 100% 100%;
 }
 .offer-bolt {
   width: clamp(24px, 3vw, 44px);
   height: auto;
   flex-shrink: 0;
+  transition:
+    rotate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.5s;
+}
+.offer-item:hover .offer-bolt {
+  rotate: -12deg;
+  filter: drop-shadow(0 0 18px currentColor);
+}
+@media (hover: none) {
+  .offer-item:hover .offer-word {
+    background-size: 100% 0%;
+  }
 }
 .offer-bolt--marketing {
   color: var(--accent-2);

@@ -5,6 +5,7 @@ import { TickGlyph } from '@/components/ui/Glyphs'
 import { cn } from '@/lib/cn'
 import { AISLES, GOALS, OFFERINGS, matchOfferings, type Aisle, type Goal, type Offering } from '@/content/offerings'
 import { useMarketplace } from '@/components/marketplace/store'
+import { OfferingCover } from '@/components/marketplace/OfferingCover'
 import './market.css'
 
 const STATUS_LABEL = { live: 'Live', beta: 'Beta', soon: 'Coming soon' } as const
@@ -23,7 +24,8 @@ function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; 
         suggested ? 'border-accent shadow-[0_0_0_1px_var(--accent)]' : 'border-line hover:border-line-strong',
       )}
     >
-      <span className={cn('absolute inset-x-6 top-0 h-px', AISLES[o.aisle].stripe)} />
+      <span className={cn('absolute inset-x-6 top-0 z-10 h-px', AISLES[o.aisle].stripe)} />
+      <OfferingCover o={o} className="-mx-6 -mt-6 mb-6 w-[calc(100%+3rem)] rounded-t-card" />
       <div className="flex items-center justify-between gap-3">
         <span className={cn('font-mono text-xs uppercase tracking-widest', AISLES[o.aisle].text)}>{AISLES[o.aisle].label}</span>
         <span className="flex gap-2">
@@ -76,7 +78,7 @@ export function MarketplaceShelf() {
 
   return (
     <section id="marketplace" className="marketplace-scene container-x section-y" aria-labelledby="shelf-title">
-      <p className="eyebrow">02 — The marketplace</p>
+      <p className="eyebrow">03 — The marketplace</p>
       <h2 id="shelf-title" className="display mt-4">
         Pick an aisle. <span className="text-accent-2">Or pick a goal.</span>
       </h2>

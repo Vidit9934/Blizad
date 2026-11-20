@@ -21,6 +21,16 @@ export function Component() {
               Our forms do not store or transmit your details. When you submit one, your browser prepares a message that you
               choose to send to us by WhatsApp or email. We only receive what you send.
             </p>
+            <h2>
+              Website builder
+              <PlaceholderTag label="Retention not yet enforced" />
+            </h2>
+            <p>
+              The website builder sends the description you type to our site generator and to an AI provider that writes the
+              page. The generated site is meant to be deleted after 24 hours. We keep your IP address only as a one-way hash,
+              to limit how many sites can be built in a day. The human check on the form is run by Cloudflare. Please leave out
+              personal details.
+            </p>
             <h2>How we use your details</h2>
             <p>
               We use the details you send to reply to your enquiry and to discuss the work you asked about. We do not sell your

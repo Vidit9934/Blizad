@@ -36,5 +36,15 @@ Growth-marketplace site for Blizad (Raipur; Marketing, Tech, Tools): Sourav Yada
 - Global list reset uses `:where()` (zero specificity) so component classes can set list padding.
 - **Vite's bundled CSS order does not follow source import order** — component stylesheets (e.g. `nav.css`) can land *before* `base.css` in the final bundle regardless of import position. A single-class override of a shared primitive (`.btn`'s `display`, etc.) can silently lose the cascade tie depending on build output, not source order. Give the override a compound selector (e.g. `.nav__actions .nav__whatsapp`) so it wins on specificity instead of depending on bundler order. Confirmed by `node -e` byte-offset check against the built `dist/assets/app-*.css`, not assumption.
 
+## v4 proof + media (2026-11-19)
+- **Media pipeline**: originals go in `media-src/{clients,campaigns,founders,offerings,work}/` (named by id), `npm run media` (sharp, `scripts/optimize-media.mjs`) writes sized WebP/AVIF into `public/media/**`. Never hotlink. Client avatars came from blizad.in.
+- **Content**: `clients.ts` (sector/work/result are `Claim`s — rendered only when confirmed), `campaigns.ts` (each campaign has `confirmed`; unconfirmed → "Sample ad" tag; unconfirmed metric → the ad headline, never a number). Offerings take optional `image` (16:10) via `OfferingCover`; founders use `DuotoneImage` when `portrait` is set.
+- **Marquee hover**: never change `animation-duration` on `:hover` (progress rescales → the track teleports). Slow down with `useMarqueeHover` (playbackRate). Offer words fill via `background-clip: text`, paint only.
+- **Aisle fan** (`AisleFan.tsx`): one fan per headline, placed by measurement — right (full size) → below → right shrunk to ≥78% → above. Hovering also sets `story.hoverAisle`, which tints and steps back the 3D bolt.
+- **Reveals**: `data-reveal="image"` (mask + settle) and `data-parallax` (±6%) live in `useSceneReveals`; a scene must call it for them to run.
+- No CSS reset means anchors keep their underline: add `no-underline` on link-styled cards/chips.
+
+- **Website Builder tool (`/website-builder`)**: the page posts the visitor's description to the guest API (`VITE_BUILDER_API_URL`, `VITE_TURNSTILE_SITE_KEY`, see `.env.example`; public values only) and shows the result in an iframe from the renderer's preview origin (which must list this site in its `APP_ORIGIN`). Without both env vars the pre-rendered page shows a "switching on soon" state. **The description text must never reach `track()`** (only `builder_*` events with an error code). Copy lives in `src/content/websiteBuilder.ts`. No screenshots or recordings of generated sites anywhere in the product: the result is always the live iframe. The backend is the sibling `website-builder` repo (`api/` guest endpoints, `renderer/` previews and stock images).
+
 ## Before launch
 Replace placeholders in `src/content/site.ts` (email, WhatsApp, phone, domain), founder portraits in `founders.ts`, verify proof figures in `proof.ts` and legal entity details, swap the redrawn bolt for the official vector (and regenerate `public/og.png`), then run `node scripts/check-claims.mjs --strict`.

@@ -11,9 +11,8 @@
 .marquee__track--rev {
   animation-direction: reverse;
 }
-.marquee:hover .marquee__track {
-  animation-duration: calc(var(--marquee-s, 50s) * 2);
-}
+/* No :hover animation-duration change: it rescales progress (currentTime / duration) and the track
+   teleports. Hover slow-down goes through playbackRate in src/lib/useMarqueeHover.ts instead. */
 .marquee__set {
   display: flex;
   flex-shrink: 0;

@@ -23,6 +23,8 @@ function parseDelay(value: string | undefined) {
  *  - `data-reveal="lines"`  line-mask reveal (yPercent 110 → 0), staggered in reading order
  *  - `data-reveal="scrub"`  words scrub from 18% to 100% opacity with scroll
  *  - `data-reveal="rise"`   a quiet block entrance for non-text pieces (used sparingly)
+ *  - `data-reveal="image"`  mask reveal (clip-path from the bottom) + 1.08 → 1 settle on inner <img>s
+ *  - `data-parallax`        ±6% yPercent scrub (big images only; put it on the <img>, not the frame)
  * Content is fully visible in the server HTML; motion only starts on the client
  * and only when the visitor accepts motion.
  */
@@ -114,6 +116,19 @@ export function useSceneReveals(scope: RefObject<HTMLElement | null>) {
             delay: (index % 4) * 0.08,
             scrollTrigger: { trigger: el, start: 'top 90%', once: true },
           })
+        })
+
+        // v4 image entrance: mask rises open, the picture settles from 1.08 → 1. Once per image.
+        root.querySelectorAll<HTMLElement>('[data-reveal="image"]').forEach((el) => {
+          const img = el.querySelectorAll('img')
+          const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 88%', once: true } })
+          tl.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.out', clearProps: 'clipPath' })
+          if (img.length) tl.fromTo(img, { scale: 1.08 }, { scale: 1, duration: 0.9, ease: 'expo.out', clearProps: 'scale' }, 0)
+        })
+
+        // v4 parallax for big images only (founders, work): ±6% drift while the frame crosses the viewport.
+        root.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
+          gsap.fromTo(el, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })
         })
       })
     },

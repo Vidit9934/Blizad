@@ -11,8 +11,12 @@ export type TrackedEvent =
   | 'whatsapp_click'
   | 'service_cta_click'
   | 'case_study_view'
+  | 'builder_start'
+  | 'builder_success'
+  | 'builder_fail'
 
-type Params = Partial<Record<'service_name' | 'lead_type' | 'cta_position' | 'page_path', string>>
+// `builder_error` is an error code such as `quality_failed`. The builder's description text must never be passed here.
+type Params = Partial<Record<'service_name' | 'lead_type' | 'cta_position' | 'page_path' | 'builder_error', string>>
 
 declare global {
   interface Window {

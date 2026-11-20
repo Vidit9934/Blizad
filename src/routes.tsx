@@ -18,6 +18,7 @@ export const routes: RouteRecord[] = [
       { path: 'marketing', lazy: () => import('./pages/Marketing') },
       { path: 'tech', lazy: () => import('./pages/Tech') },
       { path: 'tools', lazy: () => import('./pages/Tools') },
+      { path: 'website-builder', lazy: () => import('./pages/WebsiteBuilder') },
       { path: 'work', lazy: () => import('./pages/Work') },
       { path: 'about', lazy: () => import('./pages/About') },
       { path: 'contact', lazy: () => import('./pages/Contact') },

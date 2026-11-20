@@ -9,7 +9,8 @@
     "preview": "vite preview --port 4173",
     "capture:builds": "node scripts/capture-builds.mjs",
     "qa": "node scripts/qa-scroll.mjs",
-    "scan": "node ../.claude/skills/avoid-ai-design/scripts/detect.mjs src"
+    "scan": "node ../.claude/skills/avoid-ai-design/scripts/detect.mjs src",
+    "media": "node scripts/optimize-media.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
@@ -36,6 +37,7 @@
     "@types/three": "^0.165.0",
     "@vitejs/plugin-react": "^6.1.2",
     "playwright": "^1.64.1",
+    "sharp": "^0.35.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.5"
   }

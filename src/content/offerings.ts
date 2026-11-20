@@ -19,6 +19,8 @@ export interface Offering {
   price?: Claim<string>
   eta?: Claim<string>
   href: string
+  /** 16:10 cover, /media/offerings/<id>.webp. Absent → coded gradient cover. */
+  image?: string
 }
 
 export const AISLES: Record<Aisle, { label: string; text: string; stripe: string; blurb: string; hex: string }> = {
@@ -71,7 +73,7 @@ export const OFFERINGS: Offering[] = [
 
   { id: 'website-builder', aisle: 'tools', name: 'Blizad Website Builder', outcome: 'Describe your business; get a studio-grade site in minutes.',
     includes: ['8 design styles', 'AI-written copy', 'Edit by chatting'], goals: ['launch', 'found'],
-    keywords: ['website', 'builder', 'site', 'quick', 'diy', 'cheap', 'ai', 'launch'], status: { value: 'beta', confirmed: false }, href: '/tools#website-builder' },
+    keywords: ['website', 'builder', 'site', 'quick', 'diy', 'cheap', 'ai', 'launch'], status: { value: 'beta', confirmed: false }, href: '/website-builder' },
   { id: 'growth-audit', aisle: 'tools', name: 'Growth Audit', outcome: "Paste your URL. See what's costing you customers.",
     includes: ['Speed + SEO check', 'Tracking check', 'Prioritised fixes'], goals: ['found', 'speed', 'leads'],
     keywords: ['audit', 'check', 'review', 'why', 'traffic', 'slow', 'seo'], status: live(), href: '/tools#growth-audit' },

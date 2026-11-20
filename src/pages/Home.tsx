@@ -12,10 +12,13 @@ import { HowItWorks } from '../scenes/home/HowItWorks'
 import { WorldTint } from '../components/immersive/WorldTint'
 import { Builds } from '../scenes/home/Builds'
 import { Founders } from '../scenes/home/Founders'
+import { Campaigns } from '../scenes/home/Campaigns'
+import { ClientsRoster } from '../scenes/home/ClientsRoster'
+import { ClientBand } from '../components/proof/ClientBand'
 import { Close, HomeFaq } from '../scenes/home/Close'
 import '../scenes/home/home.css'
 
-/** v10 marketplace order: arrive, breadth, one counter, proof, choose, shipped, team, answers, act. */
+/** v4 order: arrive (+trust stack), breadth, one counter, clients, proof, campaigns, choose, shipped, client roster, how, team, answers, act. */
 export function Component() {
   return (
     <>
@@ -29,12 +32,15 @@ export function Component() {
       <Hero />
       <OfferingMarquee />
       <SplitScene />
+      <ClientBand />
       <ProofNumbers />
+      <Campaigns />
       <MarketplaceShelf />
       <StackScene />
       <ToolsSpotlight />
       <Manifesto />
       <Builds />
+      <ClientsRoster />
       <HowItWorks />
       <Founders />
       <HomeFaq />

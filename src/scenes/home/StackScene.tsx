@@ -6,7 +6,7 @@ export function StackScene() {
   const { setPaletteOpen } = useMarketplace()
   return (
     <section className="stack-scene container-x section-y" aria-labelledby="stack-title">
-      <p className="eyebrow">03 — Ask Blizad</p>
+      <p className="eyebrow">04 — Ask Blizad</p>
       <h2 id="stack-title" className="display mt-4">
         Tell us the goal. <span className="text-accent-2">We assemble the stack.</span>
       </h2>

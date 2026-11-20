@@ -10,7 +10,7 @@ const STEPS = [
 export function HowItWorks() {
   return (
     <section className="how container-x section-y" aria-labelledby="how-title">
-      <p className="eyebrow">07 — How it works</p>
+      <p className="eyebrow">08 — How it works</p>
       {/* avoid-ai-design-ignore: SD5 - brief-mandated accent phrase, owner-approved v10 */}
       <h2 id="how-title" className="display mt-4">
         From first message to <span className="text-accent-2">momentum.</span>
