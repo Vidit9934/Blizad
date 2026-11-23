@@ -53,14 +53,14 @@ export function Campaigns() {
           Campaigns we’ve run.
         </h2>
       </div>
-      <div ref={trackRef} className="campaigns__track mt-12" role="list">
+      <div ref={trackRef} className="campaigns__track mt-8" role="list">
         {CAMPAIGNS.map((c) => (
           <div key={c.id} role="listitem">
             <CampaignSlide c={c} />
           </div>
         ))}
       </div>
-      <div className="container-x mt-10 flex flex-wrap gap-2">
+      <div className="container-x mt-6 flex flex-wrap gap-2">
         {CHANNELS.map((ch) => (
           <a
             key={ch.label}

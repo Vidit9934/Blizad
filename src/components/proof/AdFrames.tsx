@@ -35,7 +35,7 @@ function Creative({ c, className }: { c: Campaign; className: string }) {
 export function PhoneFrame({ c, className }: { c: Campaign; className?: string }) {
   const story = c.format === 'story'
   return (
-    <div className={cn('relative w-[min(300px,80vw)] shrink-0 rounded-[44px] border border-line-strong bg-[#0d0d12] p-2.5 shadow-[0_50px_100px_-30px_rgba(43,75,255,0.45)]', className)}>
+    <div className={cn('relative w-[var(--phone-w,min(300px,80vw))] shrink-0 rounded-[44px] border border-line-strong bg-[#0d0d12] p-2.5 shadow-[0_50px_100px_-30px_rgba(43,75,255,0.45)]', className)}>
       <div className="absolute left-1/2 top-4 z-20 h-6 w-24 -translate-x-1/2 rounded-full bg-black" aria-hidden />
       <div className={cn('relative overflow-hidden rounded-[36px] bg-bg', story ? 'aspect-[9/19]' : 'aspect-[9/18]')}>
         {story ? (
@@ -91,9 +91,9 @@ export function SearchFrame({ c, className }: { c: Campaign; className?: string 
 /** One slide: frame + giant metric (or, until a metric is confirmed, the ad's own line). */
 export function CampaignSlide({ c }: { c: Campaign }) {
   return (
-    <article className="flex shrink-0 flex-col gap-8 pr-[8vw] md:flex-row md:items-end md:gap-10">
+    <article className="flex shrink-0 flex-col gap-8 pr-[2.5vw] md:flex-row md:items-end md:gap-6">
       {c.format === 'search' ? <SearchFrame c={c} /> : <PhoneFrame c={c} />}
-      <div className="w-[min(34rem,80vw)] pb-8">
+      <div className="w-[min(15rem,80vw)] pb-8">
         <p className="eyebrow text-accent-2">
           {c.client} <span className="text-subtle">/</span> {c.format === 'search' ? 'Search' : 'Paid social'}
         </p>
@@ -104,11 +104,11 @@ export function CampaignSlide({ c }: { c: Campaign }) {
         )}
         {c.metric.confirmed ? (
           <>
-            <p className="mt-4 font-display text-[clamp(4rem,9vw,8.5rem)] font-bold leading-[0.85] tracking-[-0.05em] text-fg">{c.metric.value.value}</p>
+            <p className="mt-4 font-display text-[clamp(3rem,6vw,5.5rem)] font-bold leading-[0.85] tracking-[-0.05em] text-fg">{c.metric.value.value}</p>
             <p className="mt-3 text-lg text-muted">{c.metric.value.label}</p>
           </>
         ) : (
-          <p className="mt-4 font-display text-[clamp(2.25rem,4.5vw,4rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-fg">
+          <p className="mt-4 font-display text-[clamp(1.75rem,3vw,2.75rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-fg">
             “{c.headline}”
           </p>
         )}

@@ -8,6 +8,8 @@ import { useMarketplace } from '@/components/marketplace/store'
 import { OfferingCover } from '@/components/marketplace/OfferingCover'
 import './market.css'
 
+/** Cards shown before "Show all". An active Ask Blizad query always shows everything so suggestions are never hidden. */
+const COLLAPSED_COUNT = 3
 const STATUS_LABEL = { live: 'Live', beta: 'Beta', soon: 'Coming soon' } as const
 
 function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; dim: boolean }) {
@@ -72,9 +74,18 @@ function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; 
 export function MarketplaceShelf() {
   const { aisle, setAisle, query, setQuery, setPaletteOpen } = useMarketplace()
   const [goal, setGoal] = useState<Goal | 'all'>('all')
+  const [expanded, setExpanded] = useState(false)
   const matched = query ? new Set(matchOfferings(query).map((o) => o.id)) : null
   const list = OFFERINGS.filter((o) => (aisle === 'all' || o.aisle === aisle) && (goal === 'all' || o.goals.includes(goal)))
   const tabs: (Aisle | 'all')[] = ['all', 'marketing', 'tech', 'tools']
+  const showAll = expanded || !!query
+  const visible = showAll ? list : list.slice(0, COLLAPSED_COUNT)
+  const collapsible = !query && list.length > COLLAPSED_COUNT
+  const collapse = () => {
+    setExpanded(false)
+    const top = document.getElementById('shelf-title')?.getBoundingClientRect().top
+    if (top !== undefined) (window as Window & { __lenis?: { scrollTo: (y: number, o?: object) => void } }).__lenis?.scrollTo(window.scrollY + top - 120, { duration: 0.8 })
+  }
 
   return (
     <section id="marketplace" className="marketplace-scene container-x section-y" aria-labelledby="shelf-title">
@@ -94,7 +105,10 @@ export function MarketplaceShelf() {
                 key={t}
                 role="tab"
                 aria-selected={aisle === t}
-                onClick={() => setAisle(t)}
+                onClick={() => {
+                  setAisle(t)
+                  setExpanded(false)
+                }}
                 className={cn(
                   'relative flex items-center gap-2 rounded-full px-4 py-2.5 text-sm transition-colors',
                   aisle === t ? 'text-bg' : 'text-muted hover:text-fg',
@@ -110,7 +124,10 @@ export function MarketplaceShelf() {
             {(Object.keys(GOALS) as Goal[]).map((g) => (
               <button
                 key={g}
-                onClick={() => setGoal(goal === g ? 'all' : g)}
+                onClick={() => {
+                  setGoal(goal === g ? 'all' : g)
+                  setExpanded(false)
+                }}
                 aria-pressed={goal === g}
                 className={cn(
                   'rounded-full border px-3.5 py-2 text-sm transition-colors',
@@ -135,13 +152,26 @@ export function MarketplaceShelf() {
         </div>
       )}
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div id="shelf-grid" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
-          {list.map((o) => (
+          {visible.map((o) => (
             <OfferingCard key={o.id} o={o} suggested={!!matched?.has(o.id)} dim={!!matched && !matched.has(o.id)} />
           ))}
         </AnimatePresence>
       </div>
+
+      {collapsible && (
+        <div className="mt-8 flex justify-center">
+          <button
+            onClick={() => (expanded ? collapse() : setExpanded(true))}
+            aria-expanded={expanded}
+            aria-controls="shelf-grid"
+            className="rounded-full border border-line px-6 py-3 text-sm text-fg transition-colors hover:border-accent hover:bg-accent hover:text-accent-fg"
+          >
+            {expanded ? 'Show fewer' : `Show all ${list.length} offerings`}
+          </button>
+        </div>
+      )}
 
       <p className="mt-10 text-muted">
         Can’t find it?{' '}
