@@ -111,42 +111,214 @@
   }
 }
 
-/* Campaign gallery: native swipe row unless pinned */
-.campaigns__track {
-  display: flex;
-  gap: 0;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-inline: var(--gutter);
-  padding-bottom: 8px;
-  scrollbar-width: none;
+/* ---- Campaigns: one desk of devices (no pin) ------------------------------------------------------------ */
+.campaigns {
+  overflow: hidden; /* depth travel and tilts never cause a sideways scroll */
 }
-.campaigns__track > * {
-  scroll-snap-align: start;
+
+/* device shells: each screen is a size container, so the UI inside scales with the device (cqw) */
+.device {
+  position: relative;
+  background: #0d0d12;
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    0 60px 120px -40px rgba(0, 0, 0, 0.85),
+    0 30px 60px -30px rgba(0, 0, 0, 0.9);
 }
-.campaigns--pinned .campaigns__track {
-  overflow: visible;
-  width: max-content;
-  scroll-snap-type: none;
-  /* own compositor layer: the scrubbed translate must not repaint the large blurred frame shadows
-     every scroll frame (measured: median frame 16.7ms → 33ms at 1024 without this) */
-  will-change: transform;
-}
-/* compound selector: .section-y's padding would otherwise win depending on bundle order (see CLAUDE.md) */
-.campaigns.campaigns--pinned {
-  padding-block: 6rem 2.5rem;
-  /* phones shrink to the screen height so a whole phone is always visible while pinned (9:19 frame + 20px bezel) */
-  --phone-w: clamp(150px, calc((100svh - 22rem) * 9 / 19), 300px);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.device__screen {
+  position: relative;
   overflow: hidden;
+  background: var(--bg);
+  container-type: inline-size;
+  font-family: var(--ff-body);
 }
-@media (max-width: 767px) {
-  .campaigns__track {
-    flex-direction: column;
-    overflow: visible;
-    gap: 56px;
+.device--phone {
+  padding: 3.2%;
+  border-radius: 15% / 7%;
+}
+.device--phone .device__screen {
+  border-radius: 12% / 5.6%;
+}
+.device--tablet {
+  padding: 3.6%;
+  border-radius: 7%;
+}
+.device--tablet .device__screen {
+  border-radius: 3.6%;
+}
+.device--laptop {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.device--laptop .device__lid {
+  padding: 1.6% 1.6% 2.4%;
+  border-radius: 2.4% / 3.6%;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: #0d0d12;
+  border: 1px solid var(--line-strong);
+  border-bottom: 0;
+  box-shadow: 0 60px 120px -40px rgba(0, 0, 0, 0.85);
+}
+.device--laptop .device__screen {
+  border-radius: 0.6%;
+}
+/* the deck: wider than the lid, a lip at the front edge */
+.device__base {
+  position: relative;
+  margin: 0 -7%;
+  padding-top: 2.6%;
+  border-radius: 0 0 40% 40% / 0 0 100% 100%;
+  background: linear-gradient(#2b2b35, #101015 70%);
+  box-shadow: 0 30px 50px -24px rgba(0, 0, 0, 0.95);
+}
+.device__base::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 14%;
+  height: 35%;
+  translate: -50% 0;
+  border-radius: 0 0 8px 8px;
+  background: #0b0b0f;
+}
+
+/* the desk itself */
+.desk {
+  position: relative;
+  margin-block: clamp(32px, 4vw, 56px);
+}
+.desk__item {
+  margin: 0;
+}
+.desk__label {
+  margin-top: 14px;
+  font-family: var(--ff-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+  text-align: center;
+}
+.desk__metric {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--ff-display);
+  font-size: 1.5rem;
+  color: var(--fg);
+  letter-spacing: -0.02em;
+}
+
+/* desktop: devices overlap on one stage, placed in % so the composition scales with the width */
+@media (min-width: 1024px) {
+  /* laptop in the middle; the tablet steps in front of its lower-left corner, the feed phone in front of its
+     right edge (over the empty side of the results page), the story phone stands on its own at the far right */
+  .desk {
+    aspect-ratio: 2.05 / 1;
+    max-width: 1440px;
+    margin-inline: auto;
+  }
+  .desk__item {
+    position: absolute;
+  }
+  .desk__item--laptop {
+    left: 20%;
+    top: 0;
+    width: 57%;
+    z-index: 1;
+    --rot: 0deg;
+  }
+  .desk__item--tablet {
+    left: 1%;
+    top: 30%;
+    width: 21%;
+    z-index: 3;
+    --rot: -4deg;
+  }
+  .desk__item--feed {
+    left: 64.5%;
+    top: 25%;
+    width: 15.5%;
+    z-index: 4;
+    --rot: 4deg;
+  }
+  .desk__item--story {
+    left: 82%;
+    top: 7%;
+    width: 16.5%;
+    z-index: 2;
+    --rot: 7deg;
+  }
+  .desk__tilt {
+    rotate: var(--rot);
+    transition:
+      rotate 0.6s var(--ease-out),
+      scale 0.6s var(--ease-out);
+  }
+  .desk__item {
+    transition: opacity 0.4s var(--ease-out);
+  }
+  .desk[data-live] .desk__item {
+    will-change: transform; /* framer drives x/y on this layer; the big shadows must not repaint per frame */
+  }
+  .desk__item[data-active] {
+    z-index: 5;
+  }
+  .desk__item[data-active] .desk__tilt {
+    rotate: calc(var(--rot) * 0.35);
+    scale: 1.04;
+  }
+  .desk__item[data-dim] {
+    opacity: 0.55;
+  }
+  /* the name sits under a device only while it is in front */
+  .desk__label {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    opacity: 0;
+    translate: 0 -6px;
+    transition:
+      opacity 0.3s var(--ease-out),
+      translate 0.3s var(--ease-out);
+  }
+  .desk__item[data-active] .desk__label {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* tablet portrait and phones: a calm grid, laptop first, two phones side by side, the tablet last */
+@media (max-width: 1023.98px) {
+  .desk {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 16px;
+    align-items: start;
+  }
+  .desk__item--laptop {
+    grid-column: 1 / -1;
+    order: 1;
+    padding-inline: 5%;
+  }
+  .desk__item--feed {
+    order: 2;
+  }
+  .desk__item--story {
+    order: 3;
+  }
+  .desk__item--tablet {
+    grid-column: 1 / -1;
+    order: 4;
+    width: min(70%, 420px);
+    justify-self: center;
+  }
+  .desk__item {
+    transform: none !important; /* no depth travel off desktop */
+  }
+  .desk__label {
+    font-size: 0.6875rem;
+    letter-spacing: 0;
   }
 }

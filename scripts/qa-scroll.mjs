@@ -148,7 +148,7 @@ for (const width of widths) {
     // parent never shows up in scrollWidth, so check text and controls directly.
     const clipped = await page.evaluate(() =>
       [...document.querySelectorAll('main h1, main h2, main h3, main p, main a, main button, main input')]
-        .filter((el) => !el.closest('.builds__track, .campaigns__track, .visually-hidden, [hidden]'))
+        .filter((el) => !el.closest('.builds__track, .desk, .visually-hidden, [hidden]'))
         .filter((el) => {
           const r = el.getBoundingClientRect()
           return r.width > 0 && (r.right > window.innerWidth + 1 || r.left < -1)
