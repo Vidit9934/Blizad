@@ -38,6 +38,25 @@ export function useSceneReveals(scope: RefObject<HTMLElement | null>) {
 
         root.querySelectorAll<HTMLElement>('[data-reveal="lines"]').forEach((el) => {
           const delay = parseDelay(el.dataset.revealDelay)
+          // Interactive lists (the client roll call): SplitText would rebuild the DOM React owns, so
+          // instead group the inline <li>s by the line they sit on and lift each line out of its own
+          // mask (`[data-revealing] > li { overflow: clip }` in base.css, only while the reveal runs so
+          // focus rings are never clipped afterwards). Same timing as the text version.
+          if (el.matches('ul, ol')) {
+            const lines = new Map<number, HTMLElement[]>()
+            el.querySelectorAll<HTMLElement>(':scope > li').forEach((li) => {
+              const top = Math.round(li.offsetTop / 4)
+              lines.set(top, [...(lines.get(top) ?? []), ...(Array.from(li.children) as HTMLElement[])])
+            })
+            el.dataset.revealing = ''
+            const tl = gsap.timeline({
+              delay: 0.1 + delay,
+              scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+              onComplete: () => delete el.dataset.revealing,
+            })
+            ;[...lines.values()].forEach((items, i) => tl.from(items, { yPercent: 110, duration: 1.1, ease: 'power3.out', clearProps: 'transform' }, i * 0.09))
+            return
+          }
           SplitText.create(el, {
             type: 'lines',
             mask: 'lines',

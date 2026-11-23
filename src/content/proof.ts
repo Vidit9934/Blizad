@@ -23,5 +23,7 @@ export const proofFigures: ProofFigure[] = [
   { value: '₹1 Cr+', label: 'LinkedIn Ads spend managed', weight: 1, confirmed: false, icon: 'client' },
 ]
 
+export const proofEyebrow = '01 — Track record'
+
 export const proofAttribution =
   'Figures reflect the founder’s cumulative experience across projects and engagements over seven years, not spend managed by Blizad Digital Private Limited alone.'

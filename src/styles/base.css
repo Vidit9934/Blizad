@@ -389,6 +389,10 @@ main {
   padding-inline: 0.06em;
   margin-inline: -0.06em;
 }
+/* split-free line reveal on interactive lists (useSceneReveals): each item is its own mask, only while revealing */
+[data-revealing] > li {
+  overflow: clip;
+}
 
 /* ---------- Forms ---------- */
 

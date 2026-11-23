@@ -8,17 +8,92 @@
 
 /* Image entrances use `data-reveal="image"` from src/motion/useSceneReveals.ts (GSAP, motion-ok only). */
 
-/* Roster: the floating image shows only on wide screens with a fine pointer and motion accepted;
-   everywhere else (touch, narrow, reduced motion) the inline avatar in each row is the image. */
-.roster-float {
+/* Hover-reveal card (RevealCard.tsx): only on wide screens with a fine pointer and motion accepted. */
+.reveal-float {
   display: none;
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .roster-float {
+  .reveal-float {
     display: block;
   }
-  .roster-inline {
-    display: none;
+}
+
+/* v5 client roll call: one sentence of names, each followed by its avatar where a comma would go. */
+.rollcall {
+  margin: 0;
+  padding: 0;
+  font-family: var(--ff-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 4.2vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.rollcall__item {
+  display: inline-block;
+  max-width: 100%;
+  margin-right: 0.28em;
+  /* the name may wrap inside itself, but its avatar never lands alone on a new line */
+  white-space: nowrap;
+  transition: opacity 0.3s var(--ease-out);
+}
+/* avoid-ai-design-ignore: C6 - Blitz Blue → white fill sweep over a flat --fg base; background-clip is the mechanism */
+.rollcall__name {
+  white-space: normal;
+  color: transparent;
+  text-decoration: none;
+  /* layer 1: the sweep (0% wide at rest), layer 2: the resting colour, var(--fg) at 0.92 */
+  background:
+    linear-gradient(90deg, var(--accent) 0%, #fff 100%) 0 0 / 0% 100% no-repeat,
+    linear-gradient(color-mix(in srgb, var(--fg) 92%, transparent), color-mix(in srgb, var(--fg) 92%, transparent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-size 0.4s var(--ease-out);
+  border-radius: 4px;
+}
+.rollcall__item[data-on] .rollcall__name,
+.rollcall__name:focus-visible {
+  background-size:
+    100% 100%,
+    100% 100%;
+}
+.rollcall__name:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.rollcall__avatar {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.28em;
+  vertical-align: -0.04em; /* centred on the cap height of uppercase Clash Display */
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  object-fit: cover;
+}
+@media (hover: hover) {
+  .rollcall[data-active] > .rollcall__item:not([data-on]) {
+    opacity: 0.28;
+  }
+}
+/* touch and reduced motion: no floating card (above) and a calmer size that wraps naturally */
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .rollcall {
+    font-size: 1.75rem;
+  }
+  .rollcall__name,
+  .rollcall__item {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .rollcall__name {
+    color: LinkText;
+    background: none;
+  }
+  span.rollcall__name {
+    color: CanvasText;
   }
 }
 
@@ -57,7 +132,11 @@
      every scroll frame (measured: median frame 16.7ms → 33ms at 1024 without this) */
   will-change: transform;
 }
-.campaigns--pinned {
+/* compound selector: .section-y's padding would otherwise win depending on bundle order (see CLAUDE.md) */
+.campaigns.campaigns--pinned {
+  padding-block: 6rem 2.5rem;
+  /* phones shrink to the screen height so a whole phone is always visible while pinned (9:19 frame + 20px bezel) */
+  --phone-w: clamp(150px, calc((100svh - 22rem) * 9 / 19), 300px);
   min-height: 100svh;
   display: flex;
   flex-direction: column;

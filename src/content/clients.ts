@@ -62,3 +62,20 @@ export const CLIENTS: Client[] = [
 ]
 
 export const FEATURED = CLIENTS.filter((c) => c.featured).slice(0, 5)
+
+/** Home "roll call" scene copy. The count is the length of the list shown, never a claim (no "50+" here). */
+export const ROSTER = {
+  eyebrow: '07 — Clients',
+  title: 'Brands that moved with us.',
+  lead: 'From real estate and wellness to music and fashion: the teams that trusted the Blizad crew with their growth.',
+  shown: (n: number) => `${n} brands shown`,
+  link: { label: 'See the work', to: '/work' },
+}
+
+/** Roll-call backdrop: Pexels stock (a concert crowd raising phones), duotone baked in. Illustration only. */
+export const ROSTER_MEDIA = {
+  webm: '/media/video/crowd.webm',
+  mp4: '/media/video/crowd.mp4',
+  poster: '/media/video/crowd-poster.webp',
+  poster960: '/media/video/crowd-poster-960.webp',
+}

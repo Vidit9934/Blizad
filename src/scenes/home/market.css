@@ -132,56 +132,140 @@
   }
 }
 
-/* Proof numbers */
-.proof2 {
+/* Client roll call: full-bleed crowd backdrop (baked duotone) under a static scrim; list styles in proof.css */
+.roster2 {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background: var(--bg);
 }
+.roster2__media {
+  position: absolute;
+  inset: -10% 0;
+  z-index: -2;
+}
+.roster2__media > img,
+.roster2__media > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+/* the names sit on the left and through the middle: dense there, the crowd shows through on the right and the top */
+.roster2__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, var(--bg) 0%, rgba(7, 7, 10, 0) 14%, rgba(7, 7, 10, 0) 86%, var(--bg) 100%),
+    linear-gradient(to right, rgba(7, 7, 10, 0.58) 0%, rgba(7, 7, 10, 0.32) 55%, rgba(7, 7, 10, 0.08) 100%);
+}
+.roster2__inner {
+  position: relative;
+}
+@media (max-width: 759.98px) {
+  .roster2__scrim {
+    background:
+      linear-gradient(to bottom, var(--bg) 0%, rgba(7, 7, 10, 0) 12%, rgba(7, 7, 10, 0) 88%, var(--bg) 100%),
+      linear-gradient(rgba(7, 7, 10, 0.5), rgba(7, 7, 10, 0.5));
+  }
+}
+.roster2__foot {
+  margin-top: clamp(32px, 4vw, 56px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.roster2__link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--line-strong);
+  transition: text-decoration-color var(--t-hover) var(--ease-hover);
+}
+.roster2__link:hover {
+  text-decoration-color: var(--accent-2);
+}
+
+/* Proof numbers: v5 "control room" band — the baked-duotone wall behind a static scrim */
+.proof2 {
+  background: var(--bg);
+  padding-bottom: clamp(24px, 3vw, 40px);
+}
+.proof2__band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 70vh;
+  display: flex;
+  align-items: flex-end;
+  padding-block: clamp(72px, 10vw, 128px) clamp(40px, 5vw, 64px);
+  background: var(--bg);
+}
+/* the moving layer: transform only (data-parallax ±6%), no filter, no blend mode */
+.proof2__media {
+  position: absolute;
+  inset: -10% 0;
+  z-index: -2;
+}
+.proof2__media > img,
+.proof2__media > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* static scrim: dense only under the figures (bottom ~45%); the wall reads clearly above them */
+.proof2__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, var(--bg) 0%, rgba(7, 7, 10, 0) 14%),
+    linear-gradient(to top, rgba(7, 7, 10, 0.94) 0%, rgba(7, 7, 10, 0.8) 30%, rgba(7, 7, 10, 0.25) 62%, rgba(7, 7, 10, 0.12) 100%);
+}
+.proof2__inner {
+  position: relative;
+  width: 100%;
+}
 .proof2__grid {
-  margin: 32px 0 0;
+  margin: 28px 0 0;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(2, minmax(min-content, 1fr));
+  gap: 32px 16px;
 }
 .proof2__cell {
   display: flex;
-  flex-direction: column-reverse;
-  gap: 8px;
-  padding: 28px 0;
-  border-bottom: 1px solid var(--line);
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-strong);
 }
-.proof2__cell:nth-child(odd) {
-  padding-right: 16px;
-}
-.proof2__cell:nth-child(even) {
-  padding-left: 16px;
-  border-left: 1px solid var(--line);
+.proof2__label {
+  margin: 0;
+  max-width: 22ch;
+  min-height: 2.8em; /* two lines reserved, so every value shares one baseline */
+  font-family: var(--ff-mono);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--fg-muted);
 }
 .proof2__value {
   margin: 0;
   font-family: var(--ff-display);
   font-weight: 600;
-  font-size: clamp(2.5rem, 7vw, 6.5rem);
+  font-size: clamp(2.6rem, 5.4vw, 5.5rem);
   line-height: 1;
   letter-spacing: -0.04em;
-}
-.proof2__label {
-  color: var(--fg-muted);
-  font-size: 0.875rem;
+  white-space: nowrap;
 }
 @media (min-width: 900px) {
   .proof2__grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .proof2__cell,
-  .proof2__cell:nth-child(odd),
-  .proof2__cell:nth-child(even) {
-    padding: 28px 24px;
-    border-bottom: 0;
-    border-left: 1px solid var(--line);
-  }
-  .proof2__cell:first-child {
-    border-left: 0;
-    padding-left: 0;
+    grid-template-columns: repeat(4, minmax(min-content, 1fr));
+    column-gap: clamp(20px, 2.6vw, 40px);
   }
 }
 
@@ -348,26 +432,123 @@
   }
 }
 
-/* How it works */
-.how__list {
+/* How it works: steps + one live picture (v5) */
+.how__body {
   margin-top: 56px;
+}
+.how__list {
+  margin: 0;
   padding: 0;
   display: grid;
   border-top: 1px solid var(--line);
 }
 .how__step {
   display: grid;
-  grid-template-columns: clamp(64px, 12vw, 160px) 1fr;
+  grid-template-columns: clamp(64px, 12vw, 160px) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
   padding-block: 32px;
   border-bottom: 1px solid var(--line);
+  transition: opacity 0.45s var(--ease-out);
 }
 .how__n {
   font-family: var(--ff-display);
   font-weight: 700;
   font-size: clamp(3rem, 8vw, 7rem);
   line-height: 0.9;
+  color: var(--n-color, var(--fg));
+  transition: color 0.45s var(--ease-out);
+}
+/* media: duotone poster underneath, colour video fades in over it once it is actually playing */
+.how-media {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-elev);
+}
+.how-media__layer {
+  position: absolute;
+  inset: 0;
+}
+.how-media__layer > img,
+.how-media__layer > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.how-media__layer > video {
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-out);
+}
+.how-media__layer > video[data-on] {
+  opacity: 1;
+}
+.how-media__caption {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  background: rgba(7, 7, 10, 0.72);
+  font-family: var(--ff-mono);
+  font-size: 0.75rem;
+  color: var(--fg);
+}
+.how-media__progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--accent-2);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.how__card {
+  margin-top: 20px;
+  aspect-ratio: 16 / 10;
+}
+.how__frame {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .how__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 72px);
+    align-items: start;
+  }
+  .how__card {
+    display: none;
+  }
+  /* CSS sticky only, like the split scene: no GSAP pin (1-pin budget) */
+  .how__frame {
+    display: block;
+    position: sticky;
+    top: 18vh;
+    aspect-ratio: 4 / 3;
+  }
+  .how__frame .how-media__layer {
+    opacity: 0;
+    transition: opacity 0.45s var(--ease-out);
+  }
+  .how__frame .how-media__layer[data-active] {
+    opacity: 1;
+  }
+  .how__list[data-live] .how__step:not([data-active]) {
+    opacity: 0.45;
+  }
+  .how__list[data-live] .how__step:not([data-active]) .how__n {
+    color: var(--fg-subtle);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how__step,
+  .how__n,
+  .how__frame .how-media__layer {
+    transition: none;
+  }
 }
 
 /* Founders */

@@ -3,3 +3,5 @@ dist
 qa-output
 *.tsbuildinfo
 qa-preview.log
+# stock footage originals (Pexels): only the optimised outputs in public/media/video ship
+media-src/video/
