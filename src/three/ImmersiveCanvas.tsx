@@ -170,24 +170,53 @@ function useStoryTracking(): boolean {
   const [visible, setVisible] = useState(true)
   useEffect(() => {
     const ratios = new Map<HTMLElement, number>()
+    const watched = new Set<HTMLElement>()
+    const evaluate = () => {
+      let best: HTMLElement | null = null
+      let max = 0
+      for (const [el, r] of ratios)
+        if (el.isConnected && r > max) {
+          max = r
+          best = el
+        }
+      setVisible(max > 0.02 && !document.hidden)
+      if (best) story.stage = best.dataset['3d'] as Stage
+    }
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) ratios.set(e.target as HTMLElement, e.intersectionRatio)
-        let best: HTMLElement | null = null
-        let max = 0
-        for (const [el, r] of ratios)
-          if (r > max) {
-            max = r
-            best = el
-          }
-        setVisible(max > 0.02 && !document.hidden)
-        if (best) story.stage = best.dataset['3d'] as Stage
+        evaluate()
       },
       { threshold: [0, 0.05, 0.15, 0.3, 0.5, 0.75, 1] },
     )
-    const watch = () => document.querySelectorAll<HTMLElement>('[data-3d]').forEach((el) => io.observe(el))
-    watch()
-    const retry = window.setTimeout(watch, 600) // sections of lazy routes mount slightly later
+    // This canvas lives in Layout and survives route changes, so it must follow the DOM: sections of a page we just
+    // navigated to mount after us (and the old page's sections unmount). A one-time scan left Home unobserved, the
+    // layer saw "nothing 3D on screen" and faded out.
+    const sync = () => {
+      let changed = false
+      for (const el of watched)
+        if (!el.isConnected) {
+          io.unobserve(el)
+          watched.delete(el)
+          ratios.delete(el)
+          changed = true
+        }
+      document.querySelectorAll<HTMLElement>('[data-3d]').forEach((el) => {
+        if (watched.has(el)) return
+        watched.add(el)
+        io.observe(el)
+      })
+      if (changed) evaluate()
+    }
+    sync()
+    let raf = 0
+    const mo = new MutationObserver(() => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(sync)
+    })
+    mo.observe(document.body, { childList: true, subtree: true })
+    const onVisibility = () => evaluate()
+    document.addEventListener('visibilitychange', onVisibility)
     const move = (e: PointerEvent) => {
       story.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
       story.pointer.y = (e.clientY / window.innerHeight) * 2 - 1
@@ -195,7 +224,9 @@ function useStoryTracking(): boolean {
     window.addEventListener('pointermove', move, { passive: true })
     return () => {
       io.disconnect()
-      window.clearTimeout(retry)
+      mo.disconnect()
+      cancelAnimationFrame(raf)
+      document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('pointermove', move)
     }
   }, [])
