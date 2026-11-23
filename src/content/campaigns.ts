@@ -12,8 +12,10 @@ export interface Campaign {
   client: string
   clientLogo: string
   format: 'feed' | 'story' | 'search'
-  /** 4:5 (feed) or 9:16 (story) real ad image. Absent → neutral panel. */
+  /** 4:5 (feed) or 9:16 (story) ad image, `/media/campaigns/<name>` without the `-720.webp` suffix. Absent → neutral panel. */
   creative?: string
+  /** Search ads: up to 3 image-extension thumbnails (same path form as `creative`). */
+  thumbs?: string[]
   /** Ad copy as it ran. */
   headline: string
   /** "Shop now", "Book a visit". */
@@ -26,14 +28,24 @@ export interface Campaign {
   confirmed: boolean
 }
 
+/*
+ * Sample creatives are Pexels stock (Pexels licence), chosen with no faces and no brand marks so no
+ * person or brand appears to endorse anyone. They stay behind the "Sample ad" tag until the client's
+ * real creative replaces them: drop it in media-src/campaigns/<same name>.jpg and run npm run media.
+ */
+const c = (name: string) => `/media/campaigns/${name}`
+
 export const CAMPAIGNS: Campaign[] = [
   { id: 'kushwaha-leads', client: 'Kushwaha Homes', clientLogo: '/media/clients/kushwaha-homes.webp', format: 'feed',
+    creative: c('kushwaha-leads'),
     headline: 'Site visits open this weekend.', cta: 'Book a visit', confirmed: false,
     metric: { value: { value: '', label: 'Cost per qualified lead' }, confirmed: false } },
   { id: 'doz-dripz-drop', client: 'Doz Dripz', clientLogo: '/media/clients/doz-dripz.webp', format: 'story',
+    creative: c('doz-dripz-drop'),
     headline: 'The new drop is live.', cta: 'Shop now', confirmed: false,
     metric: { value: { value: '', label: 'Return on ad spend' }, confirmed: false } },
   { id: 'migrato-search', client: 'Migrato', clientLogo: '/media/clients/migrato.webp', format: 'search',
+    thumbs: [c('migrato-map'), c('migrato-flight'), c('migrato-grad')],
     url: 'migrato.in', headline: 'Study abroad consultants', cta: 'Free profile evaluation. Talk to an advisor today.', confirmed: false,
     metric: { value: { value: '', label: 'Leads from search' }, confirmed: false } },
 ]

@@ -54,9 +54,9 @@ export function Campaigns() {
         </h2>
       </div>
       <div ref={trackRef} className="campaigns__track mt-8" role="list">
-        {CAMPAIGNS.map((c) => (
+        {CAMPAIGNS.map((c, i) => (
           <div key={c.id} role="listitem">
-            <CampaignSlide c={c} />
+            <CampaignSlide c={c} i={i} />
           </div>
         ))}
       </div>

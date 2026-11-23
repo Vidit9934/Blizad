@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion'
-import { AISLES, AISLE_ORDER, OFFERINGS } from '@/content/offerings'
+import { AISLES, AISLE_ORDER, OFFERINGS, OFFERING_ICONS } from '@/content/offerings'
+import { Icon } from '@/components/Icon'
 import { useMarketplace } from '@/components/marketplace/store'
 import { story } from '@/components/immersive/story'
 import { cn } from '@/lib/cn'
@@ -37,16 +38,20 @@ export function SplitScene() {
               <div key={a} className="text-center">
                 <p className={cn('display-sm', AISLES[a].text)}>{AISLES[a].label}</p>
                 <p className="mx-auto mt-3 max-w-[30ch] text-muted">{AISLES[a].blurb}</p>
-                <p className="mt-4 font-mono text-xs uppercase tracking-[0.12em] text-subtle">
+                <ul role="list" className="split-offers">
                   {OFFERINGS.filter((o) => o.aisle === a)
                     .slice(0, 3)
-                    .map((o) => o.name)
-                    .join(' · ')}
-                </p>
+                    .map((o) => (
+                      <li key={o.id}>
+                        <Icon name={OFFERING_ICONS[o.id] ?? 'go'} size={18} className={cn('shrink-0', AISLES[a].text)} />
+                        <span>{o.name}</span>
+                      </li>
+                    ))}
+                </ul>
                 <button
                   onClick={() => goToAisle(a)}
                   data-cursor="Explore"
-                  className="mt-6 text-sm underline underline-offset-4 hover:text-fg"
+                  className="mx-auto mt-6 block text-sm underline underline-offset-4 hover:text-fg"
                 >
                   Explore {AISLES[a].label.toLowerCase()}
                 </button>

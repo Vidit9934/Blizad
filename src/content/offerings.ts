@@ -3,6 +3,7 @@
  * status renders no badge, unconfirmed price renders "Custom quote", unconfirmed ETA is hidden.
  */
 import type { Claim } from './site'
+import type { IconName } from '../components/Icon'
 
 export type Aisle = 'marketing' | 'tech' | 'tools'
 export type Goal = 'leads' | 'sales' | 'found' | 'launch' | 'speed'
@@ -21,6 +22,22 @@ export interface Offering {
   href: string
   /** 16:10 cover, /media/offerings/<id>.webp. Absent → coded gradient cover. */
   image?: string
+}
+
+/** One functional icon per offering (the split scene's offering rows). Generic category marks, never platform logos. */
+export const OFFERING_ICONS: Record<string, IconName> = {
+  'meta-ads': 'trend-up',
+  'google-ads': 'rank',
+  'linkedin-ads': 'client',
+  social: 'brands',
+  'seo-geo-aeo': 'found',
+  websites: 'frontend',
+  'web-apps': 'build',
+  'website-care': 'sliders',
+  hosting: 'database',
+  'website-builder': 'ship',
+  'growth-audit': 'score',
+  'blizad-hub': 'workflow',
 }
 
 export const AISLES: Record<Aisle, { label: string; text: string; stripe: string; blurb: string; hex: string }> = {
