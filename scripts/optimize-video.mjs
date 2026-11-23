@@ -16,6 +16,9 @@ const SRC = 'media-src/video'
 const OUT = 'public/media/video'
 const TMP = join(tmpdir(), 'blizad-video')
 const SHEETS = process.argv.includes('--sheets')
+/** `--only=network,crowd` rebuilds just those outputs (step names, backdrop names, or `wall`); default: everything. */
+const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',') ?? null
+const want = (name) => !ONLY || ONLY.includes(name)
 
 /**
  * Blitz Blue duotone, baked into pixels (never a CSS filter: DESIGN.md, filters on moving layers cost 20–30fps).
@@ -58,6 +61,8 @@ const STEPS = {
 /** Full-bleed section backdrops: duotone, seamless loop, 1600w. */
 const BACKDROPS = {
   crowd: { seconds: 8 },
+  // Ask Blizad / stack builder: nodes linking into one structure (Pexels 35004655)
+  network: { seconds: 8 },
 }
 const BACKDROP_BUDGET = 1.8 * 1024 * 1024
 const STEP_SECONDS = 6
@@ -170,7 +175,9 @@ function encodeWebm(input, out, { start, seconds, vf, crf, budget }) {
 
 // ---------------------------------------------------------------------------------------------------------------
 
-const needed = [...new Set([...Object.keys(STEPS), ...WALL.map((w) => w.src), ...Object.keys(BACKDROPS)])]
+const needed = [
+  ...new Set([...Object.keys(STEPS).filter(want), ...(want('wall') ? WALL.map((w) => w.src) : []), ...Object.keys(BACKDROPS).filter(want)]),
+]
 const missing = needed.filter((n) => !existsSync(src(n)))
 if (missing.length) {
   console.error(`Missing source clips in ${SRC}/: ${missing.map((m) => `${m}.mp4`).join(', ')}`)
@@ -199,6 +206,7 @@ const report = []
 
 // a) step clips
 for (const [name, cfg] of Object.entries(STEPS)) {
+  if (!want(name)) continue
   const { rows, total } = profiles[name]
   const start = cfg.start ?? bestWindow(rows, STEP_SECONDS, total)
   const scaled = 'scale=960:-2:flags=lanczos'
@@ -224,7 +232,7 @@ for (const [name, cfg] of Object.entries(STEPS)) {
 }
 
 // b) the wall: 6 tiles → 1920×720, duotone, seamless 8s loop (last 0.5s crossfades into the first)
-{
+if (want('wall')) {
   const need = WALL_SECONDS + WALL_FADE
   const inputs = []
   const chains = []
@@ -269,6 +277,7 @@ for (const [name, cfg] of Object.entries(STEPS)) {
 
 // c) section backdrops: duotone, 1600w, seamless loop (last 0.5s crossfades into the first)
 for (const [name, cfg] of Object.entries(BACKDROPS)) {
+  if (!want(name)) continue
   const { rows, total } = profiles[name]
   const need = cfg.seconds + WALL_FADE
   const start = cfg.start ?? (total > need ? bestWindow(rows, need, total) : 0)
