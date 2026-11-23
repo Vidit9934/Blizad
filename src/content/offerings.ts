@@ -58,7 +58,14 @@ export const GOALS: Record<Goal, string> = {
 
 const live = (confirmed = false): Offering['status'] => ({ value: 'live', confirmed })
 
-export const OFFERINGS: Offering[] = [
+/*
+ * Every offering has a 16:10 cover: Pexels stock (Pexels licence), chosen with no faces and no product or
+ * platform marks; originals in media-src/offerings/<id>.jpg, `npm run media` writes /media/offerings/<id>.webp.
+ * Illustration only. Replace any of them with Blizad's own shot under the same name.
+ */
+const cover = (o: Offering): Offering => ({ ...o, image: o.image ?? `/media/offerings/${o.id}.webp` })
+
+const RAW: Offering[] = [
   { id: 'meta-ads', aisle: 'marketing', name: 'Meta Ads & lead generation', outcome: 'Instagram and Facebook campaigns that bring buyers, not just clicks.',
     includes: ['Funnel + creative strategy', 'Pixel & CAPI tracking', 'Weekly optimisation'], goals: ['leads', 'sales'],
     keywords: ['meta', 'instagram', 'facebook', 'leads', 'ads', 'social', 'reels'], status: live(), href: '/marketing#meta-ads' },
@@ -98,6 +105,8 @@ export const OFFERINGS: Offering[] = [
     includes: ['Lead inbox', 'Auto-replies', 'Pipeline view'], goals: ['leads', 'sales'],
     keywords: ['crm', 'leads', 'follow', 'pipeline', 'whatsapp', 'reply', 'manage'], status: { value: 'soon', confirmed: false }, href: '/tools#blizad-hub' },
 ]
+
+export const OFFERINGS: Offering[] = RAW.map(cover)
 
 /** Deterministic keyword match for Ask Blizad (no AI call). */
 export function matchOfferings(query: string, list: Offering[] = OFFERINGS): Offering[] {

@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
+import { BackdropVideo } from '@/components/ui/BackdropVideo'
+import { useSceneReveals } from '@/motion/useSceneReveals'
 import { X, ArrowUpRight } from 'lucide-react'
 import { TickGlyph } from '@/components/ui/Glyphs'
 import { cn } from '@/lib/cn'
@@ -10,6 +12,14 @@ import './market.css'
 
 /** Cards shown before "Show all". An active Ask Blizad query always shows everything so suggestions are never hidden. */
 const COLLAPSED_COUNT = 3
+
+/** Pexels stock (a forward-moving corridor of light: the aisle), duotone baked in. Illustration only. */
+const AISLE_MEDIA = {
+  webm: '/media/video/aisle.webm',
+  mp4: '/media/video/aisle.mp4',
+  poster: '/media/video/aisle-poster.webp',
+  poster960: '/media/video/aisle-poster-960.webp',
+}
 const STATUS_LABEL = { live: 'Live', beta: 'Beta', soon: 'Coming soon' } as const
 
 function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; dim: boolean }) {
@@ -27,7 +37,10 @@ function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; 
       )}
     >
       <span className={cn('absolute inset-x-6 top-0 z-10 h-px', AISLES[o.aisle].stripe)} />
-      <OfferingCover o={o} className="-mx-6 -mt-6 mb-6 w-[calc(100%+3rem)] rounded-t-card" />
+      {/* bleed via the wrapper's negative margins: cn() is plain clsx, so a width class here would tie with the cover's own w-full */}
+      <div className="-mx-6 -mt-6 mb-6 overflow-hidden rounded-t-card">
+        <OfferingCover o={o} />
+      </div>
       <div className="flex items-center justify-between gap-3">
         <span className={cn('font-mono text-xs uppercase tracking-widest', AISLES[o.aisle].text)}>{AISLES[o.aisle].label}</span>
         <span className="flex gap-2">
@@ -72,6 +85,8 @@ function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; 
 }
 
 export function MarketplaceShelf() {
+  const scope = useRef<HTMLElement>(null)
+  useSceneReveals(scope) // runs the backdrop's data-parallax
   const { aisle, setAisle, query, setQuery, setPaletteOpen } = useMarketplace()
   const [goal, setGoal] = useState<Goal | 'all'>('all')
   const [expanded, setExpanded] = useState(false)
@@ -88,7 +103,9 @@ export function MarketplaceShelf() {
   }
 
   return (
-    <section id="marketplace" className="marketplace-scene container-x section-y" aria-labelledby="shelf-title">
+    <section ref={scope} id="marketplace" className="marketplace-scene container-x section-y" aria-labelledby="shelf-title">
+      <BackdropVideo media={AISLE_MEDIA} trigger={scope} className="shelf-media" />
+      <div className="shelf-scrim" aria-hidden />
       <p className="eyebrow">03 — The marketplace</p>
       <h2 id="shelf-title" className="display mt-4">
         Pick an aisle. <span className="text-accent-2">Or pick a goal.</span>

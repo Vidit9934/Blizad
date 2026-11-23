@@ -63,6 +63,9 @@ const BACKDROPS = {
   crowd: { seconds: 8 },
   // Ask Blizad / stack builder: nodes linking into one structure (Pexels 35004655)
   network: { seconds: 8 },
+  // Marketplace shelf: a forward-moving corridor of light, the "aisle" (Pexels 31301243). The warehouse clip
+  // 31751344 was tried and dropped: its only moving shots show a branded forklift and its driver.
+  aisle: { seconds: 8 },
 }
 const BACKDROP_BUDGET = 1.8 * 1024 * 1024
 const STEP_SECONDS = 6

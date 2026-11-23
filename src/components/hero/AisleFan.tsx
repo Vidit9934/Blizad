@@ -9,7 +9,8 @@ const GAP = 16
 const FAN_W = CARD_W * 3 + GAP * 2 // 668px: all three cards fully visible, side by side
 const FAN_H = 304 // measured: tallest card (16:10 cover + 2-line title + 2-line outcome) + its drop
 const EDGE = 24 // never closer than this to the viewport edge
-const MIN_SCALE = 0.78 // smallest the fan may shrink to stay beside the word (cards stay readable)
+const MIN_SCALE = 0.72 // smallest the fan may shrink to stay beside the word (cards stay readable)
+const MIN_BELOW_SCALE = 0.6 // the below-right fallback may shrink further to stay inside the viewport
 const TILT = [-3, 1.5, 4]
 const DROP = [0, 18, 6]
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -18,9 +19,10 @@ type Place = { left: number; top: number; scale: number; mode: 'right' | 'below'
 
 /**
  * The three offering cards dealt out when an aisle word is hovered.
- * Placement is measured from the real DOM: to the RIGHT of the word when there is room
- * (TECH, TOOLS; shrunk to ≥78% when slightly short), otherwise BELOW it, right-aligned to its end,
- * over the dimmed rows (MARKETING), or ABOVE it when below would leave the viewport.
+ * Placement is measured from the real DOM and always stays on the right-hand side of the hero:
+ * 1. to the RIGHT of the word at full size (TECH, TOOLS), 2. to the right shrunk to ≥72% (MARKETING on wide
+ * screens), 3. BELOW the word, right-aligned to the viewport edge, over the empty right half of the dimmed
+ * rows, shrunk (≥60%) so it never leaves the viewport. Never above the word: that put it behind the nav.
  */
 export function AisleFan({
   aisle,
@@ -42,18 +44,22 @@ export function AisleFan({
       const br = b.getBoundingClientRect()
       const maxRight = window.innerWidth - EDGE
       const roomRight = maxRight - (wr.right + 40)
-      const right = (scale: number) =>
-        setPlace({ mode: 'right', scale, left: wr.right - br.left + 40, top: wr.top - br.top + wr.height / 2 })
-      // below/above: right-aligned to the word's end, over the dimmed rows
-      const belowLeft = Math.max(EDGE - br.left, Math.min(wr.right, maxRight) - br.left - FAN_W)
-      const fitsBelow = wr.bottom + 12 + FAN_H <= window.innerHeight - EDGE
-
-      // order of preference: 1. right, full size  2. below  3. right, shrunk to fit (TECH/TOOLS at 1280)
-      // 4. above (extra gap so the tilted card corners clear the word)
+      const right = (scale: number) => {
+        // centred on the word when the fan is shorter than it; otherwise its top edge sits on the word's top,
+        // so a tall fan never climbs over the trust line above the headline. `top` is the pre-transform centre
+        // line: translateY(-50%) moves by half the UNSCALED height (origin 0 0), the scale then shrinks from the top.
+        const h = FAN_H * scale
+        const visualTop = h > wr.height ? wr.top : wr.top + (wr.height - h) / 2
+        setPlace({ mode: 'right', scale, left: wr.right - br.left + 40, top: visualTop - br.top + FAN_H / 2 })
+      }
       if (roomRight >= FAN_W) right(1)
-      else if (fitsBelow) setPlace({ mode: 'below', scale: 1, left: belowLeft, top: wr.bottom - br.top + 12 })
       else if (roomRight >= FAN_W * MIN_SCALE) right(roomRight / FAN_W)
-      else setPlace({ mode: 'below', scale: 1, left: belowLeft, top: wr.top - br.top - 28 - FAN_H })
+      else {
+        // below the word, right edge on the viewport edge (transform origin 100% 0 keeps it there when scaled)
+        const roomDown = window.innerHeight - EDGE - (wr.bottom + 12)
+        const scale = Math.max(MIN_BELOW_SCALE, Math.min(1, roomDown / FAN_H, (maxRight - EDGE) / FAN_W))
+        setPlace({ mode: 'below', scale, left: maxRight - br.left - FAN_W, top: wr.bottom - br.top + 12 })
+      }
     }
     measure()
     window.addEventListener('resize', measure)
