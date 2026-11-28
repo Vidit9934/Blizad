@@ -1018,8 +1018,13 @@
   width: min(78vw, 760px);
   scroll-snap-align: start;
   display: grid;
+  /* An implicit `auto` column grows to its widest child's min-content (the big
+     project name, the stack row), pushing the 16:10 frame past the card's padding.
+     Pin the column to the card's content box instead. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
+  box-sizing: border-box;
   /* v9: each real project is its own colour-field band, not a bare card on the
      midnight page background — a palette tint, never a new hue. */
   padding: var(--s4);
@@ -1196,6 +1201,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--s2);
   margin-top: 8px;
@@ -1218,12 +1224,19 @@
 
 .build__name {
   position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 600;
   letter-spacing: -0.04em;
 }
 
+.build__visit {
+  flex: none;
+}
+
 .build__line {
+  min-width: 0;
   max-width: 52ch;
 }
 
