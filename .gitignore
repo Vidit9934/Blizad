@@ -5,3 +5,12 @@ qa-output
 qa-preview.log
 # stock footage originals (Pexels): only the optimised outputs in public/media/video ship
 media-src/video/
+
+# local tooling, review files and retired archives (not part of the site)
+.unslop-anything/
+design-review/
+landing-page-conversion-redesign.SKILL.md
+vidit-specialist-frontend-designer.zip
+media-src/_retired-clients/
+media-src/_retired-fonts/
+media-src/_retired-fonts-v2-cabinet/
