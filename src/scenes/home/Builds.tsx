@@ -1,94 +1,131 @@
-import { useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { Icon } from '../../components/Icon'
-import { CurrentPath } from '../../components/CurrentPath'
-import { builds, techIcon, type Build } from '../../content/builds'
-import { primaryCta } from '../../content/site'
-import { MQ } from '../../motion/MotionProvider'
+import { AccentText } from '../../components/ui/AccentText'
+import { builds, type Build } from '../../content/builds'
+import { primaryCta, site } from '../../content/site'
 import { useTilt } from '../../motion/pointer'
+import { MQ } from '../../motion/MotionProvider'
 import { useSceneReveals } from '../../motion/useSceneReveals'
 import { track } from '../../lib/track'
 
+/** Prev/next chevron (inline: the row's only icon, drawn to match the 1.75 stroke of the site's Icon set). */
+function Chevron({ dir }: { dir: 'left' | 'right' }) {
+  return (
+    <svg viewBox="0 0 20 20" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={dir === 'left' ? 'M12 5 L7 10 L12 15' : 'M8 5 L13 10 L8 15'} />
+    </svg>
+  )
+}
+
 /**
- * Scene 6 — Proof of craft. Pinned on wide screens: vertical scroll travels the
- * track sideways. Narrow, touch or reduced motion: a native swipe row with snap.
- * v9: each real project sits on its own colour-field band (a palette tint, not
- * a new hue) with a large faint CurrentPath — the current motif's third scale,
- * after the 3D hero strand and Doors' branching diagram.
+ * Proof of craft. Opens with the problem line, then the shipped products in a horizontal row.
+ * Wide + motion-ok (MQ.cinematic): the scene is exactly one screen, pins, and vertical scroll slides the row left
+ * (the home page's only pin). Otherwise: native x-scroll with proximity snap + prev/next for fine pointers.
+ * Each real project sits on its own colour-field band (a palette tint, not a new hue).
  */
 export function Builds() {
   const scope = useRef<HTMLElement>(null)
   const trackRef = useRef<HTMLOListElement>(null)
+  const [edge, setEdge] = useState({ start: true, end: false })
   useSceneReveals(scope)
-
-  const totalPanels = builds.length + 1 // + the "your product, next" closer
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
       mm.add(MQ.cinematic, () => {
+        const section = scope.current
         const list = trackRef.current
-        if (!list || !scope.current) return
-        scope.current.classList.add('builds--pinned')
-        const distance = () => list.scrollWidth - window.innerWidth
-        const panels = () => Array.from(list.children) as HTMLElement[]
-        gsap.to(list, {
+        if (!section || !list) return
+        section.classList.add('builds--pinned')
+        // pinned: the row is max-content wide (CSS), so the travel is its overhang past the section
+        const distance = () => Math.max(0, list.offsetWidth - section.clientWidth)
+        const tween = gsap.to(list, {
           x: () => -distance(),
           ease: 'none',
           scrollTrigger: {
-            trigger: scope.current,
+            trigger: section,
             start: 'top top',
             end: () => `+=${distance()}`,
             pin: true,
             scrub: 0.8,
             invalidateOnRefresh: true,
-            // Netbramha-inspired: a dash/dot readout of the same pinned-scroll
-            // progress this ScrollTrigger already computes — no new listener.
-            onUpdate: (self) => {
-              scope.current?.style.setProperty('--builds-progress', self.progress.toFixed(4))
-              // Curved CSS 3D fan (reinterpreting KMF's hero card-fan technique for a
-              // gallery): each panel's rotateY/translateZ comes from its own position
-              // relative to the viewport centre — reads from offsetLeft/offsetWidth
-              // (layout values a `transform` never invalidates, so no reflow is forced
-              // here) and the already-known current track offset, no extra scroll
-              // listener, no new pin.
-              const currentX = -distance() * self.progress
-              const viewportCenter = window.innerWidth / 2
-              for (const panel of panels()) {
-                const panelCenter = panel.offsetLeft + panel.offsetWidth / 2 + currentX
-                const offset = gsap.utils.clamp(-1, 1, (panelCenter - viewportCenter) / viewportCenter)
-                panel.style.transform = `perspective(1400px) rotateY(${offset * -16}deg) translateZ(${(1 - Math.abs(offset)) * 60 - 20}px)`
-              }
-            },
           },
         })
+        // keyboard: tabbing into an off-screen card scrolls the page to where the row shows it (x maps 1:1 to scroll)
+        const onFocus = (e: FocusEvent) => {
+          const st = tween.scrollTrigger
+          const card = (e.target as HTMLElement).closest<HTMLElement>('.build')
+          if (!st || !card) return
+          const first = list.firstElementChild as HTMLElement
+          const x = gsap.utils.clamp(0, distance(), card.offsetLeft - first.offsetLeft)
+          window.scrollTo({ top: st.start + x, behavior: 'auto' })
+        }
+        list.addEventListener('focusin', onFocus)
         return () => {
-          scope.current?.classList.remove('builds--pinned')
-          for (const panel of panels()) panel.style.transform = ''
+          list.removeEventListener('focusin', onFocus)
+          section.classList.remove('builds--pinned')
         }
       })
     },
     { scope },
   )
 
+  const readEdges = useCallback(() => {
+    const el = trackRef.current
+    if (!el) return
+    setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 })
+  }, [])
+
+  useEffect(() => {
+    const el = trackRef.current
+    if (!el) return
+    readEdges()
+    el.addEventListener('scroll', readEdges, { passive: true })
+    window.addEventListener('resize', readEdges)
+    return () => {
+      el.removeEventListener('scroll', readEdges)
+      window.removeEventListener('resize', readEdges)
+    }
+  }, [readEdges])
+
+  /** One card per press; instant under reduced motion. */
+  const step = (dir: 1 | -1) => {
+    const el = trackRef.current
+    const card = el?.firstElementChild as HTMLElement | null
+    if (!el || !card) return
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollBy({ left: dir * (card.offsetWidth + gap), behavior: smooth ? 'smooth' : 'auto' })
+  }
+
   return (
-    <section ref={scope} data-storm="medium" id="builds" className="builds" aria-labelledby="builds-title" data-product-screen data-beat="3">
-      <div className="builds__head shell shell--wide">
-        <h2 id="builds-title" className="t-display">
-          Products we’ve engineered.
-        </h2>
-        <p className="t-small">Live platforms with real users, engineered by Vidit Vaibhav.</p>
+    <section ref={scope} data-storm="heavy" id="builds" className="builds" aria-labelledby="builds-title" data-product-screen>
+      <div className="builds__head shell">
+        <p className="builds__problem">
+          <AccentText text={site.problem} />
+        </p>
+        <div className="builds__title-row">
+          <div>
+            <h2 id="builds-title" className="display">
+              Products we’ve engineered.
+            </h2>
+            <p className="builds__sub">Live platforms with real users, engineered by Vidit Vaibhav.</p>
+          </div>
+          <div className="builds__nav">
+            <button type="button" className="builds__arrow" onClick={() => step(-1)} disabled={edge.start} aria-label="Previous product" aria-controls="builds-track">
+              <Chevron dir="left" />
+            </button>
+            <button type="button" className="builds__arrow" onClick={() => step(1)} disabled={edge.end} aria-label="Next product" aria-controls="builds-track">
+              <Chevron dir="right" />
+            </button>
+          </div>
+        </div>
       </div>
-      <div className="builds__dots shell shell--wide" style={{ ['--builds-count' as string]: totalPanels }} aria-hidden="true">
-        {Array.from({ length: totalPanels }, (_, index) => (
-          <span key={index} className="builds__dot" />
-        ))}
-        <span className="builds__dot-active" />
-      </div>
-      <ol ref={trackRef} className="builds__track" role="list">
+      <ol ref={trackRef} id="builds-track" className="builds__track" role="list">
         {builds.map((build, index) => (
           <BuildPanel key={build.id} build={build} index={index} />
         ))}
@@ -111,7 +148,6 @@ function BuildPanel({ build, index }: { build: Build; index: number }) {
   return (
     <li className={`build build--tint-${tint}`}>
       <div ref={frame} className="build__frame">
-        <span className="build__category-chip">{build.category}</span>
         {build.screenshot ? (
           <img
             src={build.screenshot}
@@ -120,8 +156,7 @@ function BuildPanel({ build, index }: { build: Build; index: number }) {
             height={900}
             loading={index === 0 ? 'eager' : 'lazy'}
             decoding="async"
-            // Lazy images can finish loading after the pin's distance was first measured,
-            // desyncing the pinned-scroll mapping — re-measure once each one settles.
+            // a late image can change the row's width after the pin distance was measured
             onLoad={() => ScrollTrigger.refresh()}
           />
         ) : (
@@ -138,8 +173,9 @@ function BuildPanel({ build, index }: { build: Build; index: number }) {
           </ul>
         </div>
       </div>
+      {/* round 3: the category sits under the screenshot, never over the product's own headline */}
+      <span className="build__category-chip">{build.category}</span>
       <div className="build__meta">
-        <CurrentPath nodes={[{ id: 'a' }, { id: 'b' }]} mode="linear" className="build__motif" />
         <h3 className="build__name">{build.name}</h3>
         <a
           href={build.url}
@@ -147,19 +183,17 @@ function BuildPanel({ build, index }: { build: Build; index: number }) {
           target="_blank"
           rel="noopener noreferrer"
           data-cursor="Visit"
+          aria-label={`Visit ${build.name} site (opens in a new tab)`}
           onClick={() => track('case_study_view', { service_name: build.id })}
         >
-          Visit<span className="sr-only"> {build.name}</span> site
+          Visit site
           <Icon name="external" size={18} />
         </a>
       </div>
       <p className="build__line">{build.line}</p>
       <ul role="list" className="build__stack">
         {build.stack.map((tech) => (
-          <li key={tech}>
-            <Icon name={techIcon(tech)} size={15} />
-            {tech}
-          </li>
+          <li key={tech}>{tech}</li>
         ))}
       </ul>
     </li>

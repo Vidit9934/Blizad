@@ -53,6 +53,14 @@ canvas {
   max-width: 100%;
 }
 
+/* No preflight here, so width/height attributes would become the rendered size and beat aspect-ratio utilities
+   (round 3: the campaign creatives rendered 900px tall and showed only roof and sky). Attributes keep reserving
+   space for CLS; any component height rule still wins over this layered default. */
+img,
+video {
+  height: auto;
+}
+
 h1,
 h2,
 h3,
@@ -119,15 +127,17 @@ button {
 
 /* ---------- Layout ---------- */
 
+/* Content is exactly --max wide (the gutter sits outside it), the same as .container-x, so every page shares one
+   left edge with the nav logo. --wide is kept as a name for existing markup; it is the same column. */
 .shell {
   width: 100%;
-  max-width: var(--max);
+  max-width: calc(var(--max) + var(--gutter) * 2);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
 .shell--wide {
-  max-width: 1520px;
+  max-width: calc(var(--max) + var(--gutter) * 2);
 }
 
 .shell--narrow {

@@ -3,10 +3,7 @@ import { homeFaqs } from '../content/faq'
 import { Hero } from '../scenes/home/Hero'
 import { ProofNumbers } from '../scenes/home/ProofNumbers'
 import { MarketplaceShelf } from '../scenes/home/MarketplaceShelf'
-import { ToolsSpotlight } from '../scenes/home/ToolsSpotlight'
-import { Manifesto } from '../scenes/home/Manifesto'
 import { HowItWorks } from '../scenes/home/HowItWorks'
-import { WorldTint } from '../components/immersive/WorldTint'
 import { Builds } from '../scenes/home/Builds'
 import { Founders } from '../scenes/home/Founders'
 import { Campaigns } from '../scenes/home/Campaigns'
@@ -14,7 +11,11 @@ import { Testimonials } from '../scenes/home/Testimonials'
 import { HomeFaq } from '../scenes/home/Close'
 import '../scenes/home/home.css'
 
-/** v12 order: offer + one CTA, proof (figures + clients), the problem, shipped work, campaigns, choose, tools, how, people (+confirmed testimonials), answers; the footer is the one closing CTA. */
+/**
+ * Round 3 order (9 visible sections, no pin): offer + one CTA, proof (figures + clients), the problem + shipped work
+ * (Builds), campaigns, the marketplace (+ the tools aisle), how, people (+ testimonials once confirmed), answers;
+ * the footer is the one closing CTA.
+ */
 export function Component() {
   return (
     <>
@@ -24,14 +25,11 @@ export function Component() {
         path="/"
         jsonLd={[faqLd(homeFaqs)]}
       />
-      <WorldTint />
       <Hero />
       <ProofNumbers />
-      <Manifesto />
       <Builds />
       <Campaigns />
       <MarketplaceShelf />
-      <ToolsSpotlight />
       <HowItWorks />
       <Founders />
       <Testimonials />

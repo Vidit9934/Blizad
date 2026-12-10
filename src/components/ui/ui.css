@@ -1,27 +1,7 @@
-.bolt-fallback {
-  transition: opacity 0.7s;
-}
-.bolt-fallback__glow {
-  position: absolute;
-  inset: 5%;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in oklab, var(--cyan) 30%, transparent), transparent 65%);
-  opacity: 0.55; /* a strike lifts it to 1 (BoltFallback.tsx) */
-}
-html[data-webgl="on"] .bolt-fallback {
-  opacity: 0;
-}
-
-/* canvas sits behind content; only transparent sections show it */
+/* content sits above the fixed Atmosphere stack */
 #main {
   position: relative;
   z-index: 1;
 }
 
-/* World tint: let the blue body colour show through the dark atmosphere while a tinted section is centred */
-.atmosphere {
-  transition: opacity 0.9s var(--ease-out);
-}
-html[data-tint='on'] .atmosphere {
-  opacity: 0;
-}
+

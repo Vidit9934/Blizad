@@ -15,6 +15,15 @@
   white-space: nowrap;
 }
 
+/* honest labels visitors see ("Sample creatives"): the brand's cyan outline, not the gold review marker */
+.placeholder-tag.placeholder-tag--public {
+  padding: 4px 12px;
+  border: 1px solid rgba(0, 217, 255, 0.5);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ice-cyan);
+}
+
 .scene--ice .placeholder-tag {
   color: #8a5300;
 }

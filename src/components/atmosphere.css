@@ -5,7 +5,7 @@
   pointer-events: none;
   overflow: hidden;
   contain: strict;
-  /* Written by ImmersiveCanvas (screen position of the bolt); these are the no-WebGL defaults. */
+  /* Where the light cone sits: behind the hero core on desktop. */
   --cone-x: 72%;
   --cone-y: 42%;
 }
@@ -61,10 +61,8 @@
   height: 100%;
 }
 
-/* Persistent light cone, positioned via --cone-x/--cone-y (written on .atmosphere by
-   ImmersiveCanvas.tsx's Shards useFrame, projecting the object's screen position each
-   beat) so it always sits behind the signature object in every chapter, not
-   just the hero. A background-position tween only — no filter, no blend mode. */
+/* Persistent light cone at --cone-x/--cone-y (fixed defaults above, behind the hero core).
+   No filter, no blend mode; strike.ts lifts its opacity for the length of a strike. */
 .atmosphere__cone {
   opacity: 0.7; /* strike.ts lifts it to 1 for the length of a strike */
   background: radial-gradient(

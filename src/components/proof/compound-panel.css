@@ -1,0 +1,77 @@
+/* CompoundPanel (round 3). Static = the finished chart. Motion only when the frame layer becomes active, motion is
+   accepted and the storm isn't paused: bars rise (transform), the charge line draws (dashoffset on one small path),
+   dots fade in (opacity). One pass per activation, no loop. */
+.cpanel {
+  position: absolute;
+  inset: 5% 4% 9%;
+  width: 92%;
+  height: 86%;
+  overflow: visible;
+}
+.cpanel__grid {
+  stroke: var(--frost);
+  stroke-dasharray: 2 6;
+}
+.cpanel__base {
+  stroke: var(--frost-2);
+}
+.cpanel__bar {
+  stroke: var(--frost);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.cpanel__bar--now {
+  fill: var(--cyan);
+  fill-opacity: 0.22;
+  stroke: var(--cyan);
+  stroke-opacity: 0.6;
+}
+.cpanel__line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.cpanel__dot {
+  fill: var(--midnight);
+  stroke: var(--cyan);
+  stroke-width: 2;
+}
+.cpanel__tick {
+  fill: var(--mist);
+  font: 500 13px var(--font-body);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.calm) [data-active] > .cpanel .cpanel__bar {
+    animation: cpanel-rise 0.7s var(--ease-out) both;
+  }
+  html:not(.calm) [data-active] > .cpanel .cpanel__line {
+    animation: cpanel-draw 1.1s 0.25s var(--ease-out) both;
+  }
+  html:not(.calm) [data-active] > .cpanel .cpanel__dot {
+    animation: cpanel-dot 0.35s var(--ease-out) both;
+  }
+}
+@keyframes cpanel-rise {
+  from {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes cpanel-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes cpanel-dot {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the mobile 16:10 card draws the 400-unit viewBox at ~0.65x: keep the week labels at ~12px real size */
+.how__card .cpanel__tick {
+  font-size: 19px;
+}

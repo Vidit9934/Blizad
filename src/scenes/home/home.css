@@ -629,85 +629,102 @@
   }
 }
 
-/* ================= Builds (pinned horizontal) ================= */
+/* ================= Builds (round 3: unpinned; opens with the problem line) ================= */
 
 .builds {
   position: relative;
-  padding-block: var(--section) var(--s6);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 3svh, 32px);
+  padding-block: clamp(40px, 7svh, 96px);
   overflow: clip;
 }
 
 .builds__head {
+  display: grid;
+  gap: clamp(20px, 4svh, 40px);
+}
+/* one line beside the arrows; capped by svh so head + a card share one screen on short laptops */
+.builds__head .display {
+  font-size: min(var(--fs-40-72), max(2.5rem, 9svh));
+}
+
+/* the old Manifesto line: the pain first, then the work that answers it */
+.builds__problem {
+  max-width: 46ch;
+  font-family: var(--ff-display);
+  font-weight: 600;
+  font-size: var(--fs-22_4-32);
+  line-height: 1.2;
+  letter-spacing: var(--track-tight);
+  color: var(--mist);
+}
+
+.builds__title-row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--s3);
-  margin-bottom: var(--s5);
 }
 
-/* Netbramha-inspired dash/dot readout of the pinned-scroll progress Builds already
-   tracks for its pin — only meaningful once that pin exists, so it's wide-screen only. */
-.builds__dots {
+.builds__sub {
+  margin-top: 12px;
+  color: var(--mist);
+}
+
+.builds__nav {
   display: none;
-  position: relative;
-  gap: 6px;
-  max-width: 220px;
-  margin-bottom: var(--s4);
+  gap: 10px;
 }
-
-@media (min-width: 900px) {
-  .builds__dots {
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  .builds__nav {
     display: flex;
   }
 }
-
-.builds__dot {
-  flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--midnight-line);
+.builds__arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--frost-2);
+  background: var(--glass);
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    border-color 0.25s var(--ease-out),
+    background-color 0.25s var(--ease-out);
+}
+.builds__arrow:hover:not(:disabled) {
+  border-color: var(--cyan);
+  background: var(--glass-2);
+}
+.builds__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
-.builds__dot-active {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: calc(100% / var(--builds-count, 4));
-  border-radius: 2px;
-  background: var(--cyan);
-  transform: translateX(calc(var(--builds-progress, 0) * (var(--builds-count, 4) - 1) * 100%));
-}
-
+/* native horizontal row; the first card starts on the content column line (same edge as the heading) */
 .builds__track {
+  --builds-inset: max(var(--gutter), calc((100vw - var(--max)) / 2));
   display: flex;
-  gap: clamp(20px, 3vw, 48px);
-  padding-inline: var(--gutter);
+  gap: clamp(20px, 3vw, 40px);
+  padding-inline: var(--builds-inset);
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--builds-inset);
   scrollbar-width: thin;
   padding-bottom: var(--s3);
 }
 
-.builds--pinned {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: calc(var(--nav-offset) + 24px) 24px;
-}
-
-.builds--pinned .builds__track {
-  overflow: visible;
-  width: max-content;
-  padding-inline: max(var(--gutter), calc((100vw - 1520px) / 2 + var(--gutter)));
-  will-change: transform;
-}
-
 .build {
   flex: none;
-  width: min(78vw, 760px);
+  /* height-aware so a card (16:10 frame + ~260px of text) fits beside the head on short laptops */
+  width: min(78vw, 640px, max(300px, calc((100svh - var(--nav-offset) - 440px) * 1.6)));
   scroll-snap-align: start;
   display: grid;
   /* An implicit `auto` column grows to its widest child's min-content (the big
@@ -740,20 +757,6 @@
     color-mix(in srgb, color-mix(in srgb, var(--electric-fill) 50%, var(--cyan) 50%) 50%, var(--midnight) 50%),
     var(--midnight-deep) 85%
   );
-}
-
-/* Pinned: the whole scene (head + panel + caption) must fit one viewport,
-   so the panel width is derived from the available height (16:10 frame). */
-.builds--pinned .build {
-  width: min(48vw, 760px, calc((100svh - var(--nav-offset) - 360px) * 1.6));
-}
-
-.builds--pinned .builds__head {
-  margin-bottom: var(--s4);
-}
-
-.builds--pinned .builds__head h2 {
-  font-size: var(--fs-40-72);
 }
 
 .build__frame {
@@ -811,11 +814,8 @@
 
 /* Editorial polish — the category, promoted onto the real screenshot, the way a client-logo badge sits on a photo. */
 .build__category-chip {
-  position: absolute;
-  z-index: 1;
-  top: var(--s2);
-  left: var(--s2);
-  padding: 7px 14px;
+  justify-self: start;
+  padding: 5px 12px;
   border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--midnight-deep) 72%, transparent);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -900,20 +900,6 @@
   isolation: isolate;
 }
 
-/* The current motif's third scale (after the 3D hero strand and Doors'
-   branching diagram), large and faint behind the project name. */
-.build__motif {
-  position: absolute;
-  z-index: -1;
-  top: 50%;
-  left: -5%;
-  width: 150%;
-  height: auto;
-  transform: translateY(-50%);
-  opacity: 0.16;
-  pointer-events: none;
-}
-
 .build__name {
   position: relative;
   min-width: 0;
@@ -932,23 +918,19 @@
   max-width: 52ch;
 }
 
+/* audit R3: Inter 13px tags (was mono with icons) */
 .build__stack {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  font-family: var(--font-mono);
-  font-size: var(--step-micro);
-  color: var(--muted);
+  gap: 8px;
 }
 
 .build__stack li {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.build__stack svg {
-  color: var(--cyan);
+  padding: 4px 10px;
+  border: 1px solid var(--frost);
+  border-radius: var(--r-pill);
+  font: 500 var(--fs-13) / 1.3 var(--font-body);
+  color: var(--mist);
 }
 
 .build--next {
@@ -959,6 +941,89 @@
   padding: var(--s5);
   border-radius: var(--r-md);
   border: 1px dashed #2c4767;
+}
+
+/* ---- Wide + motion-ok: one screen exactly (nav included), wide landscape cards whose size follows the height left.
+   Layout keys off the same media query as MQ.cinematic, so the pre-rendered HTML already has it; only the pin
+   mechanics (row width, no scrollbar/snap) wait for .builds--pinned, which JS adds. ---- */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .builds {
+    height: 100svh;
+    min-height: 0;
+    justify-content: center;
+    gap: clamp(12px, 2.4svh, 28px);
+    padding-block: calc(var(--nav-offset) + 1svh) clamp(16px, 3svh, 40px);
+  }
+  .builds__head {
+    gap: clamp(8px, 2svh, 24px);
+  }
+  .builds__problem {
+    max-width: 60ch;
+    font-size: min(var(--fs-22_4-32), max(1rem, 3.4svh));
+  }
+  .builds__head .display {
+    font-size: min(var(--fs-40-72), max(2rem, 7svh));
+  }
+  .builds__sub {
+    margin-top: 6px;
+  }
+  .builds__track {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 560px;
+    padding-bottom: 0;
+  }
+  /* the same portrait card as everywhere else (screenshot, chip below it, name + visit, line, tags), sized to the
+     height left: width follows height via aspect-ratio, and the screenshot row takes what the text leaves */
+  .build {
+    height: 100%;
+    width: auto;
+    aspect-ratio: 1.05;
+    grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+    row-gap: clamp(6px, 1.2svh, 12px);
+    padding: clamp(14px, 2.6svh, 28px);
+  }
+  .build__frame {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
+  }
+  .build__meta {
+    margin-top: 0;
+  }
+  .build__name {
+    font-size: min(var(--fs-28-40), max(1.3rem, 3.6svh));
+  }
+  .build__line {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: min(1rem, max(0.875rem, 2.3svh));
+  }
+  /* one row of tags (tag = 13px × 1.3 line + 8px padding + 2px border) */
+  .build__stack {
+    max-height: calc(var(--fs-13) * 1.3 + 10px);
+    overflow: hidden;
+  }
+  .build--next {
+    height: 100%;
+    grid-template-rows: none;
+  }
+  /* pin mechanics (JS): the row is as wide as its cards and moves by transform, never by native scroll */
+  .builds--pinned .builds__track {
+    width: max-content;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .builds--pinned .builds__nav {
+    display: none;
+  }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) and (max-height: 560px) {
+  .builds__problem {
+    display: none;
+  }
 }
 
 /* Touch: no hover to reveal the overlay, so the full "what we built" list lives on /work. */

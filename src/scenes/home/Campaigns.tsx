@@ -103,7 +103,7 @@ export function Campaigns() {
             {unconfirmed ? 'How we’d advertise you.' : 'Campaigns we’ve run.'}
           </h2>
         </div>
-        {unconfirmed && <PlaceholderTag label="Sample ads" visitorFacing />}
+        {unconfirmed && <PlaceholderTag label="Sample creatives" visitorFacing />}
       </div>
 
       <div ref={stage} className="desk container-x" data-live={(!stills && fine) || undefined} onPointerMove={onMove} onPointerLeave={onLeave}>
@@ -134,7 +134,7 @@ export function Campaigns() {
           <a
             key={ch.label}
             href={ch.href}
-            className="rounded-full border border-line px-4 py-2 text-sm text-muted no-underline transition-colors hover:border-line-strong hover:text-fg"
+            className="campaigns__channel rounded-full border border-line px-4 py-2 text-sm text-muted no-underline transition-colors hover:border-line-strong hover:text-fg"
           >
             {ch.label}
           </a>

@@ -1,17 +1,23 @@
-/* Home hero (v14 Blizzard): copy left (1.1fr), the tappable core right (.9fr); the core stacks above the copy under 880px. */
+/* Home hero (v14 Blizzard, round 3): copy left (1.2fr), the tappable core right (.8fr); the core stacks above the copy
+   under 880px. The hero is ONE screen including the nav (body already pads by --nav-offset): it is min-height (never
+   height, so 200% zoom grows it) and every vertical size is capped by svh so it fits 1366x650 / 1536x690 laptops. */
 .hero {
+  --hero-gap: clamp(12px, 2.8svh, 28px);
   position: relative;
+  min-height: calc(100svh - var(--nav-offset));
+  display: grid;
+  align-content: center;
   padding-inline: var(--gutter);
-  padding-block: clamp(32px, 6vw, 88px) clamp(64px, 8vw, 120px);
+  padding-block: clamp(12px, 3svh, 40px) clamp(20px, 5svh, 56px);
 }
 
 .hero__inner {
   width: 100%;
-  max-width: 1160px;
+  max-width: var(--max);
   margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: 56px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(32px, 4vw, 56px);
   align-items: center;
 }
 
@@ -26,8 +32,16 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 14px;
+  min-height: 34px;
+  padding: 6px 14px;
   border-radius: var(--r-pill);
+}
+/* audit R3: Inter 13px 600 instead of the 10px mono caps; sentence case (no tracked-caps eyebrow) */
+.hero__pill .label {
+  font: 600 var(--fs-13) / 1.3 var(--font-body);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--white);
 }
 
 .hero__pulse {
@@ -39,8 +53,8 @@
 }
 
 .hero__title {
-  margin-top: 28px;
-  font-size: var(--fs-44-88);
+  margin-top: var(--hero-gap);
+  font-size: var(--fs-hero);
   font-weight: 600;
   line-height: 1.02;
   letter-spacing: var(--track-tight);
@@ -48,9 +62,9 @@
 }
 
 .hero__sub {
-  margin-top: 26px;
-  max-width: 50ch;
-  font-size: var(--fs-18-24);
+  margin-top: var(--hero-gap);
+  max-width: 52ch;
+  font-size: min(var(--fs-18-24), max(1.0625rem, 2.9svh));
   line-height: 1.5;
   color: var(--mist);
 }
@@ -59,14 +73,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 36px;
+  margin-top: calc(var(--hero-gap) * 1.25);
 }
 
 .hero__promises {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 22px;
-  margin-top: 28px;
+  margin-top: var(--hero-gap);
   color: var(--mist-2);
   font-size: var(--step-small);
 }
@@ -83,7 +97,7 @@
 
 .hero__ask {
   width: min(100%, 32rem);
-  margin-top: 32px;
+  margin-top: calc(var(--hero-gap) * 1.15);
 }
 .hero__ask-label {
   margin-bottom: 8px;
@@ -138,21 +152,10 @@
   }
 }
 
-@media (max-width: 560px) {
-  .hero__title {
-    margin-top: 20px;
-  }
-  .hero__sub {
-    margin-top: 18px;
-  }
-  .hero__ctas {
-    margin-top: 26px;
-  }
-}
-
 @media (max-width: 880px) {
   .hero {
-    padding-block: 24px 80px;
+    align-content: start;
+    padding-block: 24px 64px;
   }
   .hero__inner {
     grid-template-columns: 1fr;

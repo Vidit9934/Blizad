@@ -6,12 +6,13 @@ import { cn } from '@/lib/cn'
 import { useMarketplace } from './store'
 import './askbar.css'
 
+/* Short enough that "e.g. …" never clips in the hero bar at 375px; the label above says what to ask. */
 const EXAMPLES = [
-  'more leads from Instagram',
   'a website for my clinic',
+  'more leads from Instagram',
   'to show up on ChatGPT',
-  'an MVP for my marketplace idea',
-  'faster, safer hosting',
+  'an app for my idea',
+  'faster hosting',
 ]
 
 function useTypewriter(words: string[], active: boolean) {
@@ -85,9 +86,9 @@ export function AskBar({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         autoComplete="off"
-        placeholder={`What do you need? e.g. ${typed || EXAMPLES[0]}`}
+        placeholder={`e.g. ${typed || EXAMPLES[0]}`}
         className={cn(
-          'min-w-0 flex-1 bg-transparent px-2 font-mono text-fg outline-none placeholder:text-subtle',
+          'min-w-0 flex-1 bg-transparent px-2 font-sans text-fg outline-none placeholder:text-subtle',
           size === 'lg' ? 'h-14 text-[15px]' : 'h-12 text-sm',
         )}
       />

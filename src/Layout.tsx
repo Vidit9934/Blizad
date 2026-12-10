@@ -7,7 +7,6 @@ import { Nav } from './components/Nav'
 import { Footer } from './components/Footer'
 import { MarketplaceProvider } from './components/marketplace/store'
 import { AskPalette } from './components/marketplace/AskPalette'
-import { Scene3DBoundary } from './three/Scene3DBoundary'
 
 export default function Layout() {
   return (
@@ -18,7 +17,6 @@ export default function Layout() {
       </a>
       <Atmosphere />
       {/* Persists across routes exactly like Atmosphere/Cursor/Curtain — mounted once, never per-page. */}
-      <Scene3DBoundary />
       <Nav />
       <main id="main">
         <Outlet />

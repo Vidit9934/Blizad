@@ -27,4 +27,4 @@ export const proofFigures: ProofFigure[] = [
 ]
 
 export const proofAttribution =
-  'Figures reflect the founder’s cumulative experience across projects and engagements over seven years, not spend managed by Blizad Digital Private Limited alone.'
+  'Figures reflect the founder’s cumulative experience across projects and engagements over seven years, not spend managed by BlizAd Digital Private Limited alone.'

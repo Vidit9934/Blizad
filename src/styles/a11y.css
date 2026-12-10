@@ -51,3 +51,14 @@ input::placeholder,
 textarea::placeholder {
   font-family: var(--font-body);
 }
+
+/* Round 3: the last sub-44px targets on home (measured at 390px) */
+.proof2__meta .proof2__link,
+.campaigns .campaigns__channel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.footer2__cols li > a {
+  min-width: 44px;
+}

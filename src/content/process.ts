@@ -6,9 +6,12 @@ export interface ProcessStep {
   n: string
   title: string
   line: string
-  /** Number colour when the step is active (aisle colour code). */
+  /** Number colour when the step is active. One accent (DESIGN v14): cyan for every step. */
   color: string
-  clip: 'pick' | 'plan' | 'build' | 'compound'
+  /** A stock clip in /media/video, or a picture built in code (`panel`). Exactly one of the two. */
+  clip?: 'pick' | 'plan' | 'build'
+  /** Round 3: Compound is a built glass chart (CompoundPanel), not footage. The flowers clip was deleted. */
+  panel?: 'compound'
 }
 
 export const PROCESS = {
@@ -17,10 +20,10 @@ export const PROCESS = {
 }
 
 export const PROCESS_STEPS: ProcessStep[] = [
-  { n: '1', title: 'Pick', line: 'Browse the aisles or ask BlizAd. Choose one offering or a full stack.', color: 'var(--accent-2)', clip: 'pick' },
-  { n: '2', title: 'Plan', line: 'One strategist maps targets, timelines and budget across every aisle you picked.', color: 'var(--fg)', clip: 'plan' },
+  { n: '1', title: 'Pick', line: 'Browse the aisles or ask BlizAd. Choose one offering or a full stack.', color: 'var(--cyan)', clip: 'pick' },
+  { n: '2', title: 'Plan', line: 'One strategist maps targets, timelines and budget across every aisle you picked.', color: 'var(--cyan)', clip: 'plan' },
   { n: '3', title: 'Build & launch', line: 'Campaigns, sites and tools go live, tracked from day one.', color: 'var(--cyan)', clip: 'build' },
-  { n: '4', title: 'Compound', line: 'Weekly optimisation across marketing and tech, with one report.', color: 'var(--accent-2)', clip: 'compound' },
+  { n: '4', title: 'Compound', line: 'Weekly optimisation across marketing and tech, with one report.', color: 'var(--cyan)', panel: 'compound' },
 ]
 
 /** Paths written by `npm run media:video`. */
@@ -30,10 +33,3 @@ export const clipSources = (clip: string) => ({
   poster: `/media/video/${clip}.webp`,
   duo: `/media/video/${clip}-duo.webp`,
 })
-
-export const WALL_MEDIA = {
-  webm: '/media/video/wall.webm',
-  mp4: '/media/video/wall.mp4',
-  poster: '/media/video/wall-poster.webp',
-  poster960: '/media/video/wall-poster-960.webp',
-}

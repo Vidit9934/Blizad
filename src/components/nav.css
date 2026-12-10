@@ -1,10 +1,11 @@
 .nav {
   position: fixed;
   top: 14px;
-  left: var(--gutter);
-  right: var(--gutter);
+  /* the pill overhangs the content column by --nav-inset so the logo sits on the column line */
+  left: calc(var(--gutter) - var(--nav-inset));
+  right: calc(var(--gutter) - var(--nav-inset));
   z-index: 60;
-  max-width: 1160px;
+  max-width: calc(var(--max) + var(--nav-inset) * 2);
   margin-inline: auto;
   border-radius: var(--r-pill);
   /* v14 frosted pill: dense navy glass (alpha .82, qa-scroll gates >= .8) so content passing under it never competes
@@ -38,12 +39,14 @@
   pointer-events: auto;
 }
 
-.nav__bar {
+/* compound selector: .nav__bar also carries .shell, whose padding must not win on bundle order */
+.nav .nav__bar {
   display: flex;
   align-items: center;
   gap: var(--s3);
   height: 68px;
-  padding-inline: 20px 10px;
+  max-width: none;
+  padding-inline: calc(var(--nav-inset) - 1px) 10px; /* - the 1px frost border */
 }
 
 .nav__brand {
@@ -318,7 +321,7 @@ html.sheet-open {
 }
 
 @media (max-width: 460px) {
-  .nav__bar {
+  .nav .nav__bar {
     gap: 6px;
   }
   .nav__actions {

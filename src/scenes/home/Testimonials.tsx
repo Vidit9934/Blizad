@@ -16,7 +16,7 @@ export function Testimonials() {
       <ul role="list" className="testimonials__grid">
         {real.map((t) => (
           <li key={`${t.name}-${t.role}`}>
-            <figure className="testimonials__card">
+            <figure className="testimonials__card glass">
               <blockquote className="testimonials__quote">{t.quote}</blockquote>
               <figcaption className="testimonials__by">
                 <span className="font-semibold text-fg">{t.name}</span>

@@ -16,7 +16,7 @@ const SRC = 'media-src/video'
 const OUT = 'public/media/video'
 const TMP = join(tmpdir(), 'blizad-video')
 const SHEETS = process.argv.includes('--sheets')
-/** `--only=network,crowd` rebuilds just those outputs (step names, backdrop names, or `wall`); default: everything. */
+/** `--only=network,pick` rebuilds just those outputs (step names, backdrop names, or `wall`); default: everything. */
 const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',') ?? null
 const want = (name) => !ONLY || ONLY.includes(name)
 
@@ -47,25 +47,20 @@ function withBlur(vf, boxes, label = 'b') {
 
 /**
  * Step clips. `start` (seconds) overrides the automatic window; `poster` (seconds into the source) overrides the
- * automatic frame. `late: true` picks the poster from the last 40% of the source (compound: the tulips are black
- * at the start).
+ * automatic frame. `late: true` picks the poster from the last 40% of the source. Step 4 (Compound) has no clip since
+ * round 3: it is the built CompoundPanel (src/components/proof/CompoundPanel.tsx).
  */
 const STEPS = {
   pick: {},
   // the laptop's "ThinkPad" wordmark sits top right of the frame (960×540 output pixels): blurred, DESIGN.md Honesty
   plan: { blur: [{ x: 630, y: 215, w: 170, h: 90 }] },
   build: {},
-  compound: { late: true },
 }
 
 /** Full-bleed section backdrops: duotone, seamless loop, 1600w. */
 const BACKDROPS = {
-  crowd: { seconds: 8 },
   // Ask Blizad / stack builder: nodes linking into one structure (Pexels 35004655)
   network: { seconds: 8 },
-  // Marketplace shelf: a forward-moving corridor of light, the "aisle" (Pexels 31301243). The warehouse clip
-  // 31751344 was tried and dropped: its only moving shots show a branded forklift and its driver.
-  aisle: { seconds: 8 },
 }
 const BACKDROP_BUDGET = 1.8 * 1024 * 1024
 const STEP_SECONDS = 6
@@ -219,8 +214,8 @@ for (const [name, cfg] of Object.entries(STEPS)) {
   const crf = encodeMp4(src(name), mp4, { start, seconds: STEP_SECONDS, vf, crf: 27, budget: STEP_MP4_BUDGET })
   encodeWebm(src(name), webm, { start, seconds: STEP_SECONDS, vf, crf: 36 })
 
-  // poster = the clip's own first frame would flash black on compound; pick the strongest frame in the window
-  // (or late in the source for compound), so the poster→video swap reads as the same picture coming alive.
+  // poster = the clip's own first frame could flash black; pick the strongest frame in the window
+  // (or late in the source with `late: true`), so the poster→video swap reads as the same picture coming alive.
   const at = cfg.poster ?? (cfg.late ? posterTime(rows, total * 0.6, total - 0.2) : posterTime(rows, start, start + STEP_SECONDS))
   const png = join(TMP, `${name}.png`)
   const duo = join(TMP, `${name}-duo.png`)

@@ -14,7 +14,7 @@ export function PlaceholderTag({
   if (confirmed) return null
   if (!visitorFacing && !import.meta.env.DEV) return null
   return (
-    <span className="placeholder-tag" title="Awaiting owner confirmation before launch">
+    <span className={visitorFacing ? 'placeholder-tag placeholder-tag--public' : 'placeholder-tag'} title="Awaiting owner confirmation before launch">
       {label}
     </span>
   )

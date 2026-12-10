@@ -6,7 +6,10 @@ import './market.css'
 
 const BRAIN = { sourav: 'The Marketing brain', vidit: 'The Tech brain' } as const
 
-/** Two founders, one counter. Monogram tiles stand in until approved portraits exist (never a "coming soon" tag). */
+/**
+ * Two founders, one counter: two identical glass cards (round 3: no "×" between them, no blue-vs-white tiles).
+ * Identical navy monogram tiles stand in until approved portraits exist (never a "coming soon" tag).
+ */
 export function Founders() {
   const scope = useRef<HTMLElement>(null)
   useSceneReveals(scope) // v4: portrait mask reveal + parallax
@@ -16,17 +19,17 @@ export function Founders() {
         Two brains. One counter.
       </h2>
       <div className="founders2__grid">
-        {founders.map((f, i) => (
+        {founders.map((f) => (
           <div key={f.id} className="founders2__item">
-            <article className="founders2__card">
+            <article className="founders2__card glass">
               {f.portrait ? (
                 <DuotoneImage src={f.portrait} alt={f.name} ratio="4/5" parallax className="founders2__photo" />
               ) : (
-                <div className={`founders2__mono founders2__mono--${f.id}`} aria-hidden>
+                <div className="founders2__mono" aria-hidden>
                   {f.initials}
                 </div>
               )}
-              <p className="eyebrow mt-6">{BRAIN[f.id]}</p>
+              <p className="founders2__brain">{BRAIN[f.id]}</p>
               <h3 className="display-sm mt-2">{f.name}</h3>
               <p className="mt-1 text-muted">
                 {f.role}
@@ -34,11 +37,6 @@ export function Founders() {
               </p>
               <p className="mt-4 max-w-[48ch] text-muted">{f.bio}</p>
             </article>
-            {i === 0 && (
-              <span className="founders2__x" aria-hidden>
-                ×
-              </span>
-            )}
           </div>
         ))}
       </div>

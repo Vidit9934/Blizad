@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
-import { BackdropVideo } from '@/components/ui/BackdropVideo'
 import { useSceneReveals } from '@/motion/useSceneReveals'
 import { X, ArrowUpRight } from 'lucide-react'
 import { TickGlyph } from '@/components/ui/Glyphs'
@@ -8,18 +7,12 @@ import { cn } from '@/lib/cn'
 import { AISLES, GOALS, OFFERINGS, matchOfferings, type Aisle, type Goal, type Offering } from '@/content/offerings'
 import { useMarketplace } from '@/components/marketplace/store'
 import { OfferingCover } from '@/components/marketplace/OfferingCover'
+import { ToolCards } from './ToolCards'
 import './market.css'
 
 /** Cards shown before "Show all". An active Ask BlizAd query always shows everything so suggestions are never hidden. */
 const COLLAPSED_COUNT = 3
 
-/** Pexels stock (a forward-moving corridor of light: the aisle), duotone baked in. Illustration only. */
-const AISLE_MEDIA = {
-  webm: '/media/video/aisle.webm',
-  mp4: '/media/video/aisle.mp4',
-  poster: '/media/video/aisle-poster.webp',
-  poster960: '/media/video/aisle-poster-960.webp',
-}
 const STATUS_LABEL = { live: 'Live', beta: 'Beta', soon: 'Coming soon' } as const
 
 function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; dim: boolean }) {
@@ -91,7 +84,12 @@ export function MarketplaceShelf() {
   const [goal, setGoal] = useState<Goal | 'all'>('all')
   const [expanded, setExpanded] = useState(false)
   const matched = query ? new Set(matchOfferings(query).map((o) => o.id)) : null
-  const list = OFFERINGS.filter((o) => (aisle === 'all' || o.aisle === aisle) && (goal === 'all' || o.goals.includes(goal)))
+  // Tools render as ToolCards (status, audit form, waitlists) under All and Tools, so the grid holds marketing + tech;
+  // an Ask query still puts any matched tool in the grid as a suggestion.
+  const list = OFFERINGS.filter(
+    (o) => (aisle === 'all' || o.aisle === aisle) && (goal === 'all' || o.goals.includes(goal)) && (o.aisle !== 'tools' || !!query),
+  )
+  const showTools = !query && (aisle === 'all' || aisle === 'tools')
   const tabs: (Aisle | 'all')[] = ['all', 'marketing', 'tech', 'tools']
   const showAll = expanded || !!query
   const visible = showAll ? list : list.slice(0, COLLAPSED_COUNT)
@@ -104,8 +102,6 @@ export function MarketplaceShelf() {
 
   return (
     <section ref={scope} data-storm="medium" id="marketplace" className="marketplace-scene container-x section-y" aria-labelledby="shelf-title">
-      <BackdropVideo media={AISLE_MEDIA} trigger={scope} className="shelf-media" />
-      <div className="shelf-scrim" aria-hidden />
       <h2 id="shelf-title" className="display">
         Pick an aisle. Or pick a goal.
       </h2>
@@ -115,7 +111,7 @@ export function MarketplaceShelf() {
 
       <LayoutGroup>
         <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div role="tablist" aria-label="Aisles" className="isolate flex w-fit flex-wrap gap-1 rounded-full border border-line bg-elev p-1">
+          <div role="tablist" aria-label="Aisles" className="isolate flex w-full gap-1 rounded-full border border-line bg-elev p-1 md:w-fit md:flex-wrap">
             {tabs.map((t) => (
               <button
                 key={t}
@@ -126,11 +122,12 @@ export function MarketplaceShelf() {
                   setExpanded(false)
                 }}
                 className={cn(
-                  'relative flex items-center gap-2 rounded-full px-4 py-2.5 text-sm transition-colors',
-                  aisle === t ? 'text-bg' : 'text-muted hover:text-fg',
+                  // phones: four tabs share one row (flex-1, tighter padding); the active tab is a soft tint, not a solid white blob
+                  'relative flex items-center gap-2 rounded-full px-4 py-2.5 text-sm transition-colors max-md:flex-1 max-md:justify-center max-md:gap-1.5 max-md:px-2',
+                  aisle === t ? 'text-bg max-md:text-fg' : 'text-muted hover:text-fg',
                 )}
               >
-                {aisle === t && <motion.span layoutId="aisle-pill" className="absolute inset-0 -z-10 rounded-full bg-fg" />}
+                {aisle === t && <motion.span layoutId="aisle-pill" className="absolute inset-0 -z-10 rounded-full bg-fg max-md:bg-fg/15" />}
                 {t !== 'all' && <span className={cn('size-1.5 rounded-full', AISLES[t].stripe)} />}
                 {t === 'all' ? 'All' : AISLES[t].label}
               </button>
@@ -168,13 +165,15 @@ export function MarketplaceShelf() {
         </div>
       )}
 
-      <div id="shelf-grid" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <AnimatePresence mode="popLayout">
-          {visible.map((o) => (
-            <OfferingCard key={o.id} o={o} suggested={!!matched?.has(o.id)} dim={!!matched && !matched.has(o.id)} />
-          ))}
-        </AnimatePresence>
-      </div>
+      {visible.length > 0 && (
+        <div id="shelf-grid" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {visible.map((o) => (
+              <OfferingCard key={o.id} o={o} suggested={!!matched?.has(o.id)} dim={!!matched && !matched.has(o.id)} />
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
 
       {collapsible && (
         <div className="mt-8 flex justify-center">
@@ -188,6 +187,8 @@ export function MarketplaceShelf() {
           </button>
         </div>
       )}
+
+      {showTools && <ToolCards />}
 
       <p className="mt-10 text-muted">
         Can’t find it?{' '}

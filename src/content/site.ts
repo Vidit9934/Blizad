@@ -10,7 +10,7 @@ export interface Claim<T> {
 
 export const site = {
   name: 'BlizAd',
-  legalName: { value: 'Blizad Digital Private Limited', confirmed: false } as Claim<string>,
+  legalName: { value: 'BlizAd Digital Private Limited', confirmed: false } as Claim<string>,
   parentCompany: { value: 'KMF Media Private Limited', confirmed: false } as Claim<string>,
   tagline: 'Built for momentum.',
   /** Home hero (v12): the offer, in plain words. The tagline lives in the footer only. */

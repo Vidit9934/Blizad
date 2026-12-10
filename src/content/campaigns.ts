@@ -14,6 +14,8 @@ export interface Campaign {
   format: 'feed' | 'story' | 'search'
   /** 4:5 (feed) or 9:16 (story) ad image, `/media/campaigns/<name>` without the `-720.webp` suffix. Absent → neutral panel. */
   creative?: string
+  /** CSS object-position for the creative when a device crops it (e.g. the tablet's 16:10 hero). Default centre. */
+  focus?: string
   /** Search ads: up to 3 image-extension thumbnails (same path form as `creative`). */
   thumbs?: string[]
   /** Ad copy as it ran. */
@@ -37,7 +39,7 @@ const c = (name: string) => `/media/campaigns/${name}`
 
 export const CAMPAIGNS: Campaign[] = [
   { id: 'kushwaha-leads', client: 'Kushwaha Homes', clientLogo: '/media/clients/kushwaha-homes.webp', format: 'feed',
-    creative: c('kushwaha-leads'),
+    creative: c('kushwaha-leads'), focus: '28% 62%', // the lit entrance and lawn, not the roofline and sky
     headline: 'Site visits open this weekend.', cta: 'Book a visit', confirmed: false,
     metric: { value: { value: '', label: 'Cost per qualified lead' }, confirmed: false } },
   { id: 'doz-dripz-drop', client: 'Doz Dripz', clientLogo: '/media/clients/doz-dripz.webp', format: 'story',

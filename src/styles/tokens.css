@@ -115,6 +115,10 @@
   --fs-48-136: clamp(3rem, 9vw, 8.5rem);
   --fs-48-120: clamp(3rem, 9vw, 7.5rem);
   --fs-48-112: clamp(3rem, 8vw, 7rem);
+  --fs-30-56: clamp(1.875rem, 4vw, 3.5rem); /* proof figures (round 3) */
+  --fs-40-80: clamp(2.5rem, 5.4vw, 5rem); /* process numerals (round 3), <= 1.8x the --fs-28-44-c titles */
+  /* Hero H1: the width clamp, capped by the viewport height so the hero fits one screen on short laptops. */
+  --fs-hero: min(clamp(2.75rem, 0.9rem + 5vw, 5.5rem), max(2.75rem, 10.5svh));
   --fs-56-112: clamp(3.5rem, 9vw, 7rem);
   --fs-64-144: clamp(4rem, 12vw, 9rem);
   --fs-64-240: clamp(4rem, 15vw, 15rem);
@@ -134,7 +138,10 @@
   --s8: 128px;
   --section: clamp(64px, 8vw, 96px); /* one standard section gap */
   --gutter: clamp(16px, 4vw, 40px);
-  --max: 1320px;
+  /* One content column for the whole site (v14 round 3): the nav logo, every H1/H2 and every section's content start
+     on this line. The floating nav pill is wider by --nav-inset on each side so its logo sits exactly on it. */
+  --max: 1160px;
+  --nav-inset: clamp(8px, calc(var(--gutter) - 8px), 20px); /* never wider than the gutter allows */
   --nav-h: 72px;
   /* Nav v5: floating pill sits var(--s2) below the viewport top — content/sheet offsets must clear that gap too. */
   --nav-offset: calc(var(--nav-h) + var(--s2));

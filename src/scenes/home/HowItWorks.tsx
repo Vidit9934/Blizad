@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { PROCESS, PROCESS_STEPS, clipSources, type ProcessStep } from '@/content/process'
 import { useMediaQuery, useStillsOnly } from '@/motion/useStillsOnly'
+import { CompoundPanel } from '@/components/proof/CompoundPanel'
 import './market.css'
 
 const DESKTOP = '(min-width: 1024px)'
@@ -20,8 +21,10 @@ function stop(v: HTMLVideoElement | null | undefined) {
   delete v.dataset.on
 }
 
-/** Poster (duotone, always) + colour clip (only when video is allowed). Illustration only: aria-hidden. */
+/** Poster (duotone, always) + colour clip (only when video is allowed), or a built panel. Illustration only: aria-hidden. */
 function Media({ step, video, setRef }: { step: ProcessStep; video: boolean; setRef?: (v: HTMLVideoElement | null) => void }) {
+  if (step.panel === 'compound') return <CompoundPanel />
+  if (!step.clip) return null
   const src = clipSources(step.clip)
   return (
     <>
@@ -196,7 +199,7 @@ export function HowItWorks() {
 
         <div className="how__frame how-media" aria-hidden>
           {PROCESS_STEPS.map((s, i) => (
-            <div key={s.clip} className="how-media__layer" data-active={i === active || undefined}>
+            <div key={s.n} className="how-media__layer" data-active={i === active || undefined}>
               <Media
                 step={s}
                 video={!stills && desktop}

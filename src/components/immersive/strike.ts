@@ -85,17 +85,6 @@ function userIsBusy(): boolean {
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 const between = (min: number, max: number) => min + Math.random() * (max - min)
 
-/** The 3D bolt's position on screen (written to --cone-x/--cone-y by ImmersiveCanvas), or null without WebGL. */
-function coneTarget(): Point | null {
-  const style = document.querySelector<HTMLElement>('.atmosphere')?.style
-  const cx = parseFloat(style?.getPropertyValue('--cone-x') ?? '')
-  const cy = parseFloat(style?.getPropertyValue('--cone-y') ?? '')
-  if (!Number.isFinite(cx) || !Number.isFinite(cy)) return null
-  const width = window.innerWidth
-  const height = window.innerHeight
-  return { x: clamp((cx / 100) * width, 8, width - 8), y: clamp((cy / 100) * height, 8, height - 8) }
-}
-
 let lastX = -1
 
 /**
@@ -117,22 +106,14 @@ function skyTarget(): Point {
   return { x, y: between(0.38, 0.88) * height }
 }
 
-/** What a strike falls on: the struck element's centre (its icon if it has one), the 3D bolt now and then in the storm, else open sky. */
-function resolveTarget(element: Element | null, source: StrikeSource): Point {
+/** What a strike falls on: the struck element's centre (its icon if it has one), else open sky. */
+function resolveTarget(element: Element | null): Point {
   const width = window.innerWidth
   const height = window.innerHeight
   if (element) {
     const rect = (element.querySelector('svg') ?? element).getBoundingClientRect()
     if (rect.width > 0 || rect.height > 0) {
       return { x: clamp(rect.left + rect.width / 2, 8, width - 8), y: clamp(rect.top + rect.height / 2, 8, height - 8) }
-    }
-  }
-  const inStorm = weather.stormTarget >= STORM_LEVELS.heavy
-  if (source !== 'ask' && inStorm && Math.random() < 0.2) {
-    const cone = coneTarget()
-    if (cone) {
-      lastX = cone.x
-      return cone
     }
   }
   return skyTarget()
@@ -168,7 +149,7 @@ function playFlash(now: number, centre: Point) {
 }
 
 /**
- * Try to strike. `element` is what the visitor clicked (the bolt lands on it); without one it lands on the 3D bolt.
+ * Try to strike. `element` is what the visitor clicked (the bolt lands on it); without one it lands in open sky.
  * Never throws, never blocks: callers do not wait for it.
  */
 export function strike(source: StrikeSource, element: Element | null = null): { bolt: boolean; flash: boolean } {
@@ -180,7 +161,7 @@ export function strike(source: StrikeSource, element: Element | null = null): { 
   if ((source === 'ambient' || source === 'arrival') && userIsBusy()) return none
 
   lastBoltAt = now
-  const target = resolveTarget(element, source)
+  const target = resolveTarget(element)
   const origin = resolveOrigin(target)
   const depth = element || Math.random() < 0.4 ? 'near' : 'far'
   const flash = now - lastFlashAt >= MIN_FLASH_GAP_MS
@@ -208,25 +189,11 @@ export function installStrikeTriggers() {
     if (!el || event.repeat) return
     if (event.key === 'Enter' || (event.key === ' ' && el instanceof HTMLButtonElement)) strike('action', el)
   }
-  const charge = (value: number) => (event: Event) => {
-    if (closest(event)) weather.charge = value
-  }
-  const over = charge(1)
-  const out = charge(0)
   document.addEventListener('pointerdown', onDown, { passive: true })
   document.addEventListener('keydown', onKey)
-  document.addEventListener('pointerover', over, { passive: true })
-  document.addEventListener('pointerout', out, { passive: true })
-  document.addEventListener('focusin', over)
-  document.addEventListener('focusout', out)
   return () => {
     document.removeEventListener('pointerdown', onDown)
     document.removeEventListener('keydown', onKey)
-    document.removeEventListener('pointerover', over)
-    document.removeEventListener('pointerout', out)
-    document.removeEventListener('focusin', over)
-    document.removeEventListener('focusout', out)
-    weather.charge = 0
   }
 }
 
