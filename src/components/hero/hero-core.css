@@ -1,0 +1,161 @@
+/* Hero core (v14 Blizzard): orbits + halo + frosted squircle holding the mark. Charged by html.struck (650ms per bolt).
+   Only the dashed orbit loops (60s rotate, transform only); it stops under html.calm and reduced motion. */
+.core {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 440px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.core__orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(200, 230, 255, 0.1);
+  pointer-events: none;
+}
+
+.core__orbit--dashed {
+  inset: 12%;
+  border-style: dashed;
+  border-color: rgba(0, 217, 255, 0.18);
+}
+
+/* The halo is a radial gradient (no filter: blur), scaled by the charge. */
+.core__halo {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 217, 255, 0.32), rgba(10, 124, 255, 0.1) 45%, transparent 68%);
+  opacity: 0.7;
+  pointer-events: none;
+  transition:
+    opacity 0.3s var(--ease-out),
+    transform 0.3s var(--ease-out);
+}
+html.struck .core__halo {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.core__ice {
+  position: relative;
+  width: 58%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 32%;
+  border-color: var(--frost-2);
+  cursor: pointer;
+  color: inherit;
+  transition: transform 0.35s var(--ease-out);
+}
+.core__ice:hover {
+  transform: translateY(-3px);
+}
+.core__ice:active {
+  transform: scale(0.98);
+}
+.core__ice:focus-visible {
+  outline-offset: 6px;
+  border-radius: 32%;
+}
+
+.core__mark {
+  width: 60%;
+  height: 60%;
+  filter: drop-shadow(0 6px 18px rgba(0, 217, 255, 0.35));
+  transition:
+    filter 0.25s var(--ease-out),
+    transform 0.25s var(--ease-out);
+}
+html.struck .core__mark {
+  filter: drop-shadow(0 0 26px rgba(127, 230, 245, 1)) brightness(1.35);
+  transform: scale(1.04);
+}
+
+.core__hint {
+  position: absolute;
+  bottom: -46px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.core__reading {
+  position: absolute;
+  max-width: 15rem;
+  padding: 10px 14px;
+  border-radius: 14px;
+  line-height: 1.35;
+}
+.core__reading .label {
+  display: block;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  font-family: var(--font-body);
+  font-size: var(--step-micro);
+  color: var(--mist);
+}
+.core__reading b {
+  display: block;
+  margin-top: 2px;
+  font: 600 var(--fs-18-24) / 1.1 var(--font-display);
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+.core__reading--1 {
+  top: 6%;
+  right: -2%;
+}
+.core__reading--2 {
+  bottom: 12%;
+  left: -4%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.calm) .core__orbit--dashed {
+    animation: core-spin 60s linear infinite;
+  }
+}
+@keyframes core-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* No strikes under reduced motion (strike.ts), so the core never promises one. */
+@media (prefers-reduced-motion: reduce) {
+  .core__hint {
+    display: none;
+  }
+}
+
+@media (max-width: 880px) {
+  .core {
+    width: min(100%, 320px);
+  }
+  .core__reading--1 {
+    right: 0;
+  }
+  .core__reading--2 {
+    left: 0;
+  }
+}
+
+/* Phones: the offer and the button must be above the fold, so the core is small and the readings (shown in the
+   Readings section further down) step aside. */
+@media (max-width: 560px) {
+  .core {
+    width: 200px;
+  }
+  .core__reading {
+    display: none;
+  }
+  .core__hint {
+    bottom: -34px;
+  }
+}

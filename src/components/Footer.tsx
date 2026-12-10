@@ -3,6 +3,7 @@ import { site, primaryCta } from '../content/site'
 import { AISLES, AISLE_ORDER, OFFERINGS } from '../content/offerings'
 import { ProximityWordmark } from './immersive/ProximityWordmark'
 import { PlaceholderTag } from './PlaceholderTag'
+import { PauseStorm } from './PauseStorm'
 import { Icon } from './Icon'
 import { whatsappUrl } from '../lib/lead'
 import { track } from '../lib/track'
@@ -76,6 +77,7 @@ export function Footer() {
             © {new Date().getFullYear()} {site.legalName.value} · {site.city}, {site.country}
             <PlaceholderTag confirmed={site.legalName.confirmed} label="To verify" />
           </p>
+          <PauseStorm />
         </div>
       </div>
     </footer>

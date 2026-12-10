@@ -84,3 +84,41 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Pause storm (v14): a quiet pill in the legal row. Hidden under reduced motion, where nothing moves anyway. */
+.footer2__legal .pause-storm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--frost);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--step-small);
+  font-weight: 500;
+  transition: background-color var(--t-hover) var(--ease-hover);
+}
+.footer2__legal .pause-storm:hover {
+  background: var(--glass-2);
+}
+/* Two bars when running (pause), a triangle when paused (play). */
+.pause-storm__icon {
+  width: 10px;
+  height: 10px;
+  border-inline: 3px solid currentColor;
+  box-sizing: border-box;
+}
+.pause-storm__icon[data-paused='true'] {
+  border-inline: 0;
+  border-block: 5px solid transparent;
+  border-left: 9px solid currentColor;
+  width: 0;
+  height: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer2__legal .pause-storm {
+    display: none;
+  }
+}

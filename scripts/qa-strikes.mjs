@@ -39,17 +39,19 @@ const browser = await chromium.launch()
   await page.waitForTimeout(seconds * 1000)
   const bolts = await page.evaluate(() => window.__bolts)
   const flashes = await page.evaluate(() => window.__flashes)
-  gate('bolts are frequent on the hero', bolts.length >= Math.floor(seconds / 8), `${bolts.length} bolts in ${seconds}s`)
+  // v14 cadence: arrival at 2.6s, then one ambient strike every 9-16s (strike.ts ambientDelay).
+  gate('bolts keep the v14 rhythm on the hero (arrival + one per 9-16s)', bolts.length >= 1 + Math.floor((seconds - 2.6) / 16), `${bolts.length} bolts in ${seconds}s`)
   gate('bolt gaps >= 1.2s', gaps(bolts).every((g) => g >= 1190), gaps(bolts).join(','))
   gate('flash gaps >= 8s', gaps(flashes).every((g) => g >= 7990), `${flashes.length} flashes, gaps ${gaps(flashes).join(',')}`)
-  gate('bolts outnumber flashes (thin line repeats, glow stays capped)', bolts.length > flashes.length)
+  // With 9-16s gaps every ambient bolt may carry the flash; the cap (>= 8s) is what matters, checked above.
+  gate('never more flashes than bolts', flashes.length <= bolts.length, `${flashes.length} flashes, ${bolts.length} bolts`)
 
   // Variety + layering: bolts come from different places, behind all content.
   const xs = await page.evaluate(() => window.__boltX)
   const bucket = (x) => Math.floor((x / 1440) * 6)
   const distinct = new Set(xs.map(bucket)).size
   const repeats = xs.slice(1).filter((x, i) => Math.abs(x - xs[i]) < 1440 * 0.05).length
-  gate('bolts start from different places', distinct >= 3 && repeats === 0, `${distinct} of 6 columns, ${repeats} near-repeats, x=${xs.map(Math.round).join(',')}`)
+  gate('bolts start from different places', distinct >= Math.min(3, xs.length) && repeats === 0, `${distinct} of 6 columns, ${repeats} near-repeats, x=${xs.map(Math.round).join(',')}`)
   const layer = await page.evaluate(() => {
     const svg = document.querySelector('.lightning')
     const main = document.querySelector('#main')

@@ -25,26 +25,34 @@
   --ink-on-brand: #04121f;
   --grad: linear-gradient(90deg, #0a7cff, #00d9ff); /* the brand signature */
 
+  /* v14 Blizzard: night sky + frosted glass. Glass sits on static panels only (never on a moving layer). */
+  --night: #081221; /* the sky behind the radial lights */
+  --ice-cyan: #7fe6f5; /* ice accent on navy: links, chips, accent-text start */
+  --mist: #9db0c8; /* body copy on glass (>= 7:1 on --night) */
+  --mist-2: #7f93ae; /* meta lines, notes */
+  --glass: rgba(180, 215, 255, 0.06);
+  --glass-2: rgba(180, 215, 255, 0.1);
+  --frost: rgba(200, 230, 255, 0.16); /* glass borders, rules inside glass */
+  --frost-2: rgba(200, 230, 255, 0.28);
+  --blur: 18px; /* backdrop blur of .glass; the perf fallback lowers this, see DESIGN.md v14 */
+  --accent-text: linear-gradient(90deg, #7fe6f5, #00d9ff 40%, #0a7cff); /* the one accent phrase per heading */
+
   /* Roles */
   --ground: var(--midnight);
   --ink: var(--white);
   --ink-dark: var(--navy);
-  --muted: #93a6bf;
+  --muted: var(--mist);
   --muted-dark: #4a5b72; /* light bands only */
   --signal: var(--electric);
   --light: var(--cyan);
   --focus: var(--cyan);
 
-  /* Type — v6: one KMF-style grotesque for display AND body (owner-approved 2026-10-30,
-     inspired directly by kmf-tau.vercel.app, which uses this same family). Supersedes
-     v5's Plus Jakarta Sans + Inter pairing. See DESIGN.md. */
-  --font-display: 'Hubot Sans', 'Hubot Sans Fallback', system-ui, sans-serif;
-  --font-body: 'Mona Sans', 'Mona Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Type — v14 (2026-12-10): Sora display + Inter body, from the BlizAd audit's Blizzard concept. Heaviest weight is 700. See DESIGN.md v14. */
+  /* avoid-ai-design-ignore: T2 — owner chose Sora (round bowls match the wordmark), 2026-12-10 */
+  --font-display: 'Sora', 'Sora Fallback', system-ui, sans-serif;
+  --font-body: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Real measured values/status/timestamps only — never headlines or decoration. See DESIGN.md Typography. */
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  /* Weight for hero/chapter display headlines — heavier and tighter than body-display text. */
-  --weight-display-heavy: 850; /* condensed cut needs the extra weight; Hubot is a 200-900 variable face, no faux bold */
-  --display-stretch: 80%; /* Hubot Sans width axis for headlines; body stays at 100% */
 
   /* Cinematic register — v6 cuts every ceiling further (owner: text read too large). See DESIGN.md. */
   --step-hero: clamp(2.75rem, 1.4rem + 4.8vw, 5.5rem); /* 44 → 88, the only fluid step; the condensed face sets ~15% narrower */

@@ -1,0 +1,28 @@
+/* Ask bar: hero and the Ctrl-K palette (moved out of hero.css in v14 so the palette never depends on the hero's CSS). */
+.askbar {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: var(--r-btn);
+  border: 1px solid var(--line-strong);
+  background: var(--glass);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.askbar:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 25%, transparent);
+}
+
+.askbar .askbar__input,
+.askbar input {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  outline: none;
+  padding-block: 0;
+}

@@ -4,6 +4,7 @@ import { Search } from 'lucide-react'
 import { BoltGlyph } from '@/components/ui/Glyphs'
 import { cn } from '@/lib/cn'
 import { useMarketplace } from './store'
+import './askbar.css'
 
 const EXAMPLES = [
   'more leads from Instagram',

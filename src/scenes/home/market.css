@@ -563,7 +563,14 @@
   color: var(--fg);
 }
 .footer2__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
   margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--frost);
   font-size: var(--fs-13);
   color: var(--fg-subtle);
 }

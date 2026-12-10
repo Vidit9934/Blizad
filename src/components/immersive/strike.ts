@@ -1,6 +1,6 @@
 /**
  * The one place that decides whether a lightning strike may fire, and plays it.
- * Every source (ambient, arrival, CTA / logo click, Ask submit) goes through `strike()`.
+ * Every source (ambient, arrival, CTA / logo / hero-core tap, Ask submit) goes through `strike()`.
  *
  * A strike has two tiers with separate caps:
  *  - the BOLT: a thin jagged line plus a local impact ring (drawn by LightningLayer). Small area, so it may repeat.
@@ -11,7 +11,7 @@
  *  - MIN_BOLT_GAP_MS x MAX_BOLT_PULSES: 3 pulses per bolt, one bolt per 1.2s = at most 2.5 pulses per second.
  *    Do not raise the pulse count or shorten the gap.
  */
-import { weather, STORM_LEVELS } from './weather'
+import { weather, STORM_LEVELS, isStormPaused } from './weather'
 import type { Point } from './lightning'
 
 export const MIN_FLASH_GAP_MS = 8000
@@ -202,9 +202,11 @@ export function installStrikeTriggers() {
     const el = closest(event)
     if (el) strike('action', el)
   }
+  // Enter activates links and buttons; Space activates buttons only (the hero core is a <button>).
   const onKey = (event: KeyboardEvent) => {
-    const el = event.key === 'Enter' ? closest(event) : null
-    if (el) strike('action', el)
+    const el = closest(event)
+    if (!el || event.repeat) return
+    if (event.key === 'Enter' || (event.key === ' ' && el instanceof HTMLButtonElement)) strike('action', el)
   }
   const charge = (value: number) => (event: Event) => {
     if (closest(event)) weather.charge = value
@@ -228,30 +230,24 @@ export function installStrikeTriggers() {
   }
 }
 
-/** Ambient rhythm by storm: 4-7s in the hero/proof/manifesto, 7-11s medium, 12-18s light, none when calm. */
+/** Ambient rhythm (v14, calmer per the audit): one strike every 9-16s wherever the storm is above calm. */
 function ambientDelay(): number {
-  const level = weather.stormTarget
-  if (level >= STORM_LEVELS.heavy) return between(4000, 7000)
-  if (level >= STORM_LEVELS.medium) return between(7000, 11000)
-  return between(12000, 18000)
+  return between(9000, 16000)
 }
 
 export function startAmbientStrikes() {
   let timer = 0
-  const schedule = () => {
+  // Arrival: the first thing a visitor sees is the brand's own lightning, 2.6s in (once per page load, no storage).
+  let first = true
+  const schedule = (delay: number) => {
     timer = window.setTimeout(() => {
-      if (weather.stormTarget > STORM_LEVELS.calm) strike('ambient')
-      schedule()
-    }, ambientDelay())
+      if (!isStormPaused() && weather.stormTarget > STORM_LEVELS.calm) strike(first ? 'arrival' : 'ambient')
+      first = false
+      schedule(ambientDelay())
+    }, delay)
   }
-  // Wait a beat before the first delay is drawn: the storm level of the section on screen is only known once the first
-  // IntersectionObserver callback has run, and drawing it earlier would pick the slow "light" rhythm for the hero.
-  const start = window.setTimeout(schedule, 1500)
-  // Arrival strike: the first thing a visitor sees is the brand's own lightning (once per page load, no storage).
-  const arrival = window.setTimeout(() => strike('arrival'), 700)
+  schedule(2600)
   return () => {
-    window.clearTimeout(start)
     window.clearTimeout(timer)
-    window.clearTimeout(arrival)
   }
 }

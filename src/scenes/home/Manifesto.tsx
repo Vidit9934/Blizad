@@ -28,7 +28,7 @@ export function Manifesto() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.6'] })
   return (
-    <section ref={ref} data-surface="accent" data-tint="#0B2552" data-3d="manifesto" data-storm="heavy" className="manifesto container-x" aria-labelledby="manifesto-title">
+    <section ref={ref} data-surface="accent" data-tint="#0B2552" data-storm="heavy" className="manifesto container-x" aria-labelledby="manifesto-title">
       <div className="manifesto__text">
         <h2 id="manifesto-title" className="sr-only">
           The problem BlizAd solves

@@ -1,69 +1,68 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AisleFan } from '@/components/hero/AisleFan'
-import { AisleLinks } from '@/components/hero/AisleLinks'
 import { AskBar } from '@/components/marketplace/AskBar'
-import { TrustStack } from '@/components/proof/TrustStack'
-import { BoltFallback } from '@/components/immersive/BoltFallback'
+import { HeroCore } from '@/components/hero/HeroCore'
 import { Icon } from '@/components/Icon'
-import { TRUST_LINE } from '@/content/clients'
+import { AccentText } from '@/components/ui/AccentText'
 import { primaryCta, site } from '@/content/site'
-import type { Aisle } from '@/content/offerings'
 import { whatsappUrl } from '@/lib/lead'
 import { track } from '@/lib/track'
 import './hero.css'
 
 /**
- * Offer-first hero (v12). One H1 that says what a founder gets, one sentence on how, ONE filled button.
- * Transparent section (`data-3d="hero"`) so the persistent 3D bolt shows through.
- * All text is in the static HTML from first paint; motion only arms on the client.
+ * Offer-first hero (v14 Blizzard). Left: a glass place pill, ONE H1 with one accent phrase, one sentence on how,
+ * ONE filled button plus the glass WhatsApp, confirmed promises only, the Ask bar. Right: the tappable core.
+ * All text is in the static HTML from first paint; the `thaw` load-in only runs when motion is accepted (CSS).
  */
 export function Hero() {
-  const [hover, setHover] = useState<Aisle | null>(null)
+  const promises = site.hero.meta.filter((item) => item.confirmed)
 
   return (
-    <section data-3d="hero" data-storm="full" data-beat="0" className="hero2 relative min-h-[100svh]" aria-label="BlizAd">
-      <BoltFallback className="hero2__bolt" />
-      <div className="hero2__inner">
-        <div className="hero2__copy">
-          <div className="hero2__top">
-            <TrustStack label={TRUST_LINE} />
-            {site.statusLine.confirmed && (
-              <span className="inline-flex items-center gap-2 text-sm text-muted">
-                <span className="hero2__dot" aria-hidden />
-                {site.statusLine.value}
-              </span>
-            )}
-          </div>
+    <section data-storm="full" className="hero" aria-labelledby="hero-title">
+      <div className="hero__inner">
+        <div className="hero__copy">
+          <span className="hero__pill glass thaw">
+            <span className="hero__pulse" aria-hidden />
+            <span className="label">{site.statusLine.confirmed ? site.statusLine.value : site.hero.label}</span>
+          </span>
 
-          <h1 className="hero2__title font-display font-bold">{site.hero.title}</h1>
-          <p className="hero2__sub font-sans text-fg">{site.hero.sub}</p>
+          <h1 id="hero-title" className="hero__title thaw thaw--1">
+            <AccentText text={site.hero.title} />
+          </h1>
+          <p className="hero__sub thaw thaw--2">{site.hero.sub}</p>
 
-          <div className="hero2__cta">
+          <div className="hero__ctas thaw thaw--3">
             <Link to={primaryCta.to} className="btn btn--primary btn--large" data-cursor="Begin" data-strike>
               {primaryCta.label}
             </Link>
             <a
               href={whatsappUrl(`Hi ${site.name}, I'd like to talk about a project.`)}
-              className="btn btn--quiet"
+              className="btn btn--glass btn--large"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track('whatsapp_click', { cta_position: 'hero' })}
             >
               <Icon name="whatsapp" size={18} />
-              WhatsApp us
+              Message on WhatsApp
             </a>
           </div>
 
-          <div className="hero2__ask">
-            <p className="mb-2 text-sm text-muted">{site.hero.askLabel}</p>
+          {promises.length > 0 && (
+            <ul role="list" className="hero__promises thaw thaw--4">
+              {promises.map((item) => (
+                <li key={item.value}>{item.value}</li>
+              ))}
+            </ul>
+          )}
+
+          <div className="hero__ask thaw thaw--4">
+            <p className="hero__ask-label">{site.hero.askLabel}</p>
             <AskBar id="ask-hero" />
           </div>
-
-          <AisleLinks hover={hover} onHover={setHover} />
         </div>
 
-        <AisleFan aisle={hover} />
+        <div className="hero__core thaw thaw--2">
+          <HeroCore />
+        </div>
       </div>
     </section>
   )

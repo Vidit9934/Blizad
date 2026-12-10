@@ -1,16 +1,23 @@
 .nav {
   position: fixed;
-  top: var(--s2);
+  top: 14px;
   left: var(--gutter);
   right: var(--gutter);
   z-index: 60;
-  max-width: var(--max);
+  max-width: 1160px;
   margin-inline: auto;
   border-radius: var(--r-pill);
-  /* Solid and opaque at every scroll position — content never shows through. */
-  background: var(--midnight-raised);
-  border: 1px solid var(--midnight-line);
-  box-shadow: 0 16px 40px -16px rgba(3, 8, 16, 0.7);
+  /* v14 frosted pill: dense navy glass (alpha .82, qa-scroll gates >= .8) so content passing under it never competes
+     with the links. The frost border and inset light come from the same recipe as .glass. */
+  background: rgba(11, 22, 38, 0.82);
+  border: 1px solid var(--frost);
+  /* avoid-ai-design-ignore: K3 — the nav bar is part of the v14 glass system (static, never animated) */
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  /* avoid-ai-design-ignore: K3 — Safari prefix of the line above */
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 50px -20px rgba(0, 0, 0, 0.6);
 }
 
 /* v6: a flat, un-blurred dim scrim behind the open mega-menu (KMF-inspired dimmed-menu
@@ -31,23 +38,12 @@
   pointer-events: auto;
 }
 
-/* Brand signature: one gradient hairline under the bar, nothing else is washed with it. */
-.nav::after {
-  content: '';
-  position: absolute;
-  inset-inline: 14%;
-  bottom: -1px;
-  height: 1px;
-  background: var(--grad);
-  opacity: 0.8;
-  pointer-events: none;
-}
-
 .nav__bar {
   display: flex;
   align-items: center;
   gap: var(--s3);
-  height: var(--nav-h);
+  height: 68px;
+  padding-inline: 20px 10px;
 }
 
 .nav__brand {
@@ -59,16 +55,23 @@
 }
 
 .nav__mark {
-  width: 38px;
-  height: 38px;
-  color: var(--cyan);
+  width: 32px;
+  height: 32px;
+  transition: filter 0.3s var(--ease-out);
+}
+
+/* The charge: every bolt lights the mark for 650ms (html.struck, set by Atmosphere). A filter on a small static icon,
+   not on a moving layer. */
+html.struck .nav__mark {
+  filter: drop-shadow(0 0 10px rgba(0, 217, 255, 0.9)) brightness(1.3);
 }
 
 .nav__word {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-24);
-  letter-spacing: var(--track-tight);
+  letter-spacing: -0.015em;
+  color: var(--white);
 }
 
 .nav__primary {
@@ -101,7 +104,7 @@
 .nav__link[data-active],
 .nav__link[aria-expanded='true'] {
   color: var(--white);
-  background: var(--midnight-line);
+  background: var(--glass-2);
 }
 
 .nav__chevron {
@@ -127,9 +130,9 @@
   justify-content: center;
   gap: 8px;
   padding-inline: 14px;
-  border: 1px solid var(--midnight-line);
+  border: 1px solid var(--frost);
   border-radius: var(--r-pill);
-  background: var(--midnight-line);
+  background: transparent;
   font-size: var(--step-small);
   font-weight: 600;
 }

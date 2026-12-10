@@ -15,9 +15,17 @@ export const site = {
   tagline: 'Built for momentum.',
   /** Home hero (v12): the offer, in plain words. The tagline lives in the footer only. */
   hero: {
-    title: 'Turn ad spend into customers.',
+    /** Glass pill above the H1 (v14). Place + what we are, no claim. */
+    label: 'Raipur · Ads, websites and tools',
+    /** *Asterisks* mark the one accent phrase (AccentText). */
+    title: 'Turn ad spend *into customers.*',
     sub: 'Meta, Google and LinkedIn ads, the website they land on and the tools that follow up, run by one Raipur team.',
     askLabel: 'Not sure? Ask BlizAd',
+    /** Small promises under the buttons. Rendered only once the owners confirm they keep them. */
+    meta: [
+      { value: 'Free 20-minute growth call', confirmed: false },
+      { value: 'Reply within one working day', confirmed: false },
+    ] as Claim<string>[],
   },
   /** The problem, in one breath. *Asterisks* mark the one cyan phrase on the page after the hero. */
   problem:

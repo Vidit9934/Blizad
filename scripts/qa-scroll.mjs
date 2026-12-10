@@ -55,17 +55,19 @@ for (const width of widths) {
   })
   gate(`${width}: Start a project visible at scroll 0`, navState.cta)
   gate(`${width}: WhatsApp visible at scroll 0`, navState.wa)
-  gate(`${width}: nav background opaque`, /^rgb\(/.test(navState.bg) || /, 1\)$/.test(navState.bg), navState.bg)
+  // v14: the nav is dense frosted glass; opaque enough that content never competes with the links (alpha >= .8).
+  const navAlpha = /^rgb\(/.test(navState.bg) ? 1 : Number(/,\s*([\d.]+)\)$/.exec(navState.bg)?.[1] ?? 0)
+  gate(`${width}: nav background near-opaque (alpha >= .8)`, navAlpha >= 0.8, navState.bg)
 
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready
     return {
-      display: document.fonts.check('800 48px "Hubot Sans"'),
-      body: document.fonts.check('400 16px "Mona Sans"'),
+      display: document.fonts.check('700 48px "Sora"'),
+      body: document.fonts.check('400 16px "Inter"'),
     }
   })
-  gate(`${width}: Hubot Sans loaded`, fonts.display)
-  gate(`${width}: Mona Sans loaded`, fonts.body)
+  gate(`${width}: Sora loaded`, fonts.display)
+  gate(`${width}: Inter loaded`, fonts.body)
 
   // Per-scene screenshots + word budget
   const scenes = await page.evaluate(

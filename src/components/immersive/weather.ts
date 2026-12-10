@@ -20,3 +20,29 @@ export const weather = {
 }
 
 export const STORM_LEVELS = { full: 1, heavy: 0.8, medium: 0.55, light: 0.3, calm: 0.1 } as const
+
+/**
+ * "Pause storm" (footer switch). Session memory only, no storage. While paused: the snow freezes on its current
+ * frame, ambient strikes stop and `html.calm` stops the CSS loops (ticker, process sweep, core ring). A strike the
+ * visitor asks for (tapping the mark) still plays: it answers an action.
+ */
+let paused = false
+const pauseListeners = new Set<(paused: boolean) => void>()
+
+export function isStormPaused() {
+  return paused
+}
+
+export function setStormPaused(value: boolean) {
+  if (paused === value) return
+  paused = value
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('calm', value)
+  pauseListeners.forEach((listener) => listener(value))
+}
+
+export function onStormPause(listener: (paused: boolean) => void) {
+  pauseListeners.add(listener)
+  return () => {
+    pauseListeners.delete(listener)
+  }
+}

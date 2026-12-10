@@ -116,7 +116,7 @@ export function Nav() {
               }}
               data-active={['/marketing', '/tech', '/tools', '/website-builder'].some(isActive) || undefined}
             >
-              Marketplace
+              Services
               <Icon name="chevron" size={16} className="nav__chevron" />
             </button>
             <div id={menuId} className="mega" hidden={!menuOpen}>
@@ -164,7 +164,7 @@ export function Nav() {
         <div className="nav__actions">
           <a
             href={whatsapp}
-            className="btn btn--quiet nav__whatsapp"
+            className="btn btn--glass nav__whatsapp"
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track('whatsapp_click', { cta_position: 'nav' })}

@@ -10,7 +10,7 @@
   font-size: var(--fs-48-136);
   /* Matches the Hero's own bold weight (v5) — at light weight, Jakarta Sans reads
      as a visibly different typeface from the Hero headline, not just a thinner one. */
-  font-weight: var(--weight-display-heavy);
+  font-weight: 600;
   letter-spacing: var(--track-tight);
   line-height: 0.95;
 }

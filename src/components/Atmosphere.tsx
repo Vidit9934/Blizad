@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { MQ, useMotion } from '../motion/MotionProvider'
 import { useScrollVelocity } from '../motion/useScrollVelocity'
-import { weather, STORM_LEVELS } from './immersive/weather'
-import { installStrikeTriggers, setStrikesAllowed, startAmbientStrikes } from './immersive/strike'
+import { weather, STORM_LEVELS, isStormPaused, onStormPause } from './immersive/weather'
+import { installStrikeTriggers, onStrike, setStrikesAllowed, startAmbientStrikes } from './immersive/strike'
 import { LightningLayer } from './immersive/LightningLayer'
 import './atmosphere.css'
 
@@ -28,6 +28,7 @@ export function Atmosphere() {
   }, [enabled])
 
   useStormLevel()
+  useCharge()
 
   return (
     <div className="atmosphere" aria-hidden="true">
@@ -42,6 +43,30 @@ export function Atmosphere() {
       <div className="atmosphere__vignette" />
     </div>
   )
+}
+
+/** How long one strike charges the page (logo glow, hero core halo, glass edges). Mirrors the reference concept. */
+const CHARGE_MS = 650
+
+/**
+ * The charge: every bolt adds `html.struck` for CHARGE_MS. CSS only (no React state, no re-render) and local glows
+ * only: it never flashes the page, so it sits outside the photosensitivity caps in strike.ts by construction.
+ */
+function useCharge() {
+  useEffect(() => {
+    const root = document.documentElement
+    let timer = 0
+    const unsubscribe = onStrike(() => {
+      root.classList.add('struck')
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => root.classList.remove('struck'), CHARGE_MS)
+    })
+    return () => {
+      unsubscribe()
+      window.clearTimeout(timer)
+      root.classList.remove('struck')
+    }
+  }, [])
 }
 
 type StormName = keyof typeof STORM_LEVELS
@@ -149,12 +174,16 @@ function makeSprite() {
   return sprite
 }
 
+/** Cursor repel: radius ~95px (squared), push per frame at the centre. From the Blizzard concept. */
+const REPEL_R2 = 9000
+const REPEL_FORCE = 1.8
+
 const between = (range: readonly [number, number]) => range[0] + Math.random() * (range[1] - range[0])
 
 /**
  * Snow driven by ONE wind (weather.wind) with three depth layers. Scroll speed is the gust (replaces the old echo
  * rings, same useScrollVelocity signal); weather.stormLevel scales how many flakes are active and how fast they
- * move; weather.flash lights them during a strike. Caps: ≤ 110 flakes (45 under 700px), DPR ≤ 1.5, paused when
+ * move; weather.flash lights them during a strike; flakes move away from the cursor (fine pointers only). Caps: ≤ 110 flakes (45 under 700px), DPR ≤ 1.5, paused when
  * the tab is hidden. `animate={false}` (reduced motion) draws one still frame.
  */
 function SnowCanvas({ animate }: { animate: boolean }) {
@@ -180,6 +209,8 @@ function SnowCanvas({ animate }: { animate: boolean }) {
     let running = true
     let last = performance.now()
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 }
+    /** Cursor in viewport px for the repel (off-screen until the pointer moves). */
+    const cursor = { x: -9999, y: -9999 }
     const finePointer = window.matchMedia(MQ.pointer).matches
 
     const spawn = (layer: 0 | 1 | 2, anywhere: boolean): Flake => {
@@ -220,7 +251,7 @@ function SnowCanvas({ animate }: { animate: boolean }) {
         ;[list[i], list[j]] = [list[j], list[i]]
       }
       flakes = list
-      if (!animate) render(0)
+      if (!animate || isStormPaused()) render(0)
     }
 
     const render = (t: number) => {
@@ -271,6 +302,16 @@ function SnowCanvas({ animate }: { animate: boolean }) {
       for (const flake of flakes) {
         flake.x += weather.wind.x * flake.speed * wind * dt
         flake.y += weather.wind.y * flake.speed * (0.6 + 0.4 * weather.stormLevel) * dt
+        // Snow moves away from the cursor: within REPEL_R px, pushed outward, stronger the closer it is.
+        const dx = flake.x - cursor.x
+        const dy = flake.y - cursor.y
+        const d2 = dx * dx + dy * dy
+        if (d2 < REPEL_R2) {
+          const push = ((REPEL_R2 - d2) / REPEL_R2) * REPEL_FORCE * dt
+          const d = Math.sqrt(d2) + 1
+          flake.x += (dx / d) * push
+          flake.y += (dy / d) * push
+        }
         if (flake.y > height + 20 || flake.x > width + 50) {
           Object.assign(flake, spawn(flake.layer, false))
           // Re-enter from the top, or the left edge when the wind carried it out the side.
@@ -287,9 +328,14 @@ function SnowCanvas({ animate }: { animate: boolean }) {
     const onPointer = (event: PointerEvent) => {
       pointer.tx = event.clientX / width - 0.5
       pointer.ty = event.clientY / height - 0.5
+      cursor.x = event.clientX
+      cursor.y = event.clientY
+    }
+    const onPointerLeave = () => {
+      cursor.x = cursor.y = -9999
     }
     const onVisibility = () => {
-      running = !document.hidden
+      running = !document.hidden && !isStormPaused()
       cancelAnimationFrame(frame)
       if (running && animate) {
         last = performance.now()
@@ -299,17 +345,25 @@ function SnowCanvas({ animate }: { animate: boolean }) {
 
     resize()
     window.addEventListener('resize', resize)
+    // Pause storm: freeze on the current frame; resume picks up from where the flakes are.
+    const stopPauseWatch = onStormPause(onVisibility)
     if (animate) {
-      frame = requestAnimationFrame(draw)
+      running = !isStormPaused()
+      if (running) frame = requestAnimationFrame(draw)
       document.addEventListener('visibilitychange', onVisibility)
-      if (finePointer) window.addEventListener('pointermove', onPointer, { passive: true })
+      if (finePointer) {
+        window.addEventListener('pointermove', onPointer, { passive: true })
+        document.documentElement.addEventListener('pointerleave', onPointerLeave)
+      }
     }
     return () => {
       running = false
       cancelAnimationFrame(frame)
+      stopPauseWatch()
       window.removeEventListener('resize', resize)
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('pointermove', onPointer)
+      document.documentElement.removeEventListener('pointerleave', onPointerLeave)
     }
   }, [animate])
 

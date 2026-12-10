@@ -33,22 +33,25 @@ function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
 const LOOKS = {
   far: {
     strokes: [
-      { width: 4, color: '#00D9FF', opacity: 0.12 },
+      { width: 5, color: '#00D9FF', opacity: 0.1 },
       { width: 1.2, color: '#00D9FF', opacity: 0.7 },
-      { width: 0.6, color: '#EAF4FF', opacity: 0.9 },
+      { width: 0.6, color: '#EAFAFF', opacity: 0.9 },
     ],
     ceiling: 0.5,
-    branches: [3, 4],
+    branches: [2, 3],
     skyGlow: 0.08,
   },
+  // v14 (Blizzard concept): a wide soft cyan halo stands in for the concept's canvas shadowBlur (no filter here),
+  // then the cyan body and a near-white core. Three branches, like the concept, so the bolt reads clean.
   near: {
     strokes: [
-      { width: 7, color: '#00D9FF', opacity: 0.12 },
-      { width: 1.8, color: '#00D9FF', opacity: 0.7 },
-      { width: 0.9, color: '#EAF4FF', opacity: 0.9 },
+      { width: 16, color: '#00D9FF', opacity: 0.07 },
+      { width: 5.5, color: '#00D9FF', opacity: 0.22 },
+      { width: 2.2, color: '#7FE6F5', opacity: 0.8 },
+      { width: 1.1, color: '#EAFAFF', opacity: 0.95 },
     ],
-    ceiling: 0.85,
-    branches: [4, 6],
+    ceiling: 0.95,
+    branches: [3, 3],
     skyGlow: 0.16,
   },
 } as const
@@ -81,7 +84,7 @@ export function LightningLayer() {
       const group = svgEl('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
       const paths = [shape.trunk, ...shape.branches]
       paths.forEach((d, index) => {
-        const scale = index === 0 ? 1 : 0.6
+        const scale = index === 0 ? 1 : 0.5
         for (const stroke of look.strokes) {
           const path = svgEl('path', {
             d,
