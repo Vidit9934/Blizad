@@ -95,8 +95,8 @@ export function Nav() {
       <div className="mega-dim" data-open={menuOpen} aria-hidden="true" onClick={() => setMenuOpen(false)} />
       <header className="nav" data-menu={menuOpen ? 'open' : 'closed'}>
       <div className="nav__bar shell shell--wide">
-        <Link to="/" className="nav__brand" aria-label={`${site.name} home`}>
-          <BoltIcon className="nav__mark" />
+        <Link to="/" className="nav__brand" aria-label={`${site.name} home`} data-strike>
+          <BoltIcon className="nav__mark" gradient />
           <span className="nav__word">{site.name}</span>
         </Link>
 
@@ -148,7 +148,7 @@ export function Nav() {
                       setPaletteOpen(true)
                     }}
                   >
-                    Not sure? Ask Blizad
+                    Not sure? Ask BlizAd
                   </button>
                 </div>
               </div>
@@ -162,10 +162,6 @@ export function Nav() {
         </nav>
 
         <div className="nav__actions">
-          <button type="button" className="nav__ask" onClick={() => setPaletteOpen(true)} aria-label="Ask Blizad (Ctrl K)">
-            <span>Ask</span>
-            <kbd>Ctrl K</kbd>
-          </button>
           <a
             href={whatsapp}
             className="btn btn--quiet nav__whatsapp"
@@ -176,7 +172,7 @@ export function Nav() {
             <Icon name="whatsapp" size={18} />
             <span>WhatsApp</span>
           </a>
-          <Link to={primaryCta.to} className="btn btn--primary nav__cta">
+          <Link to={primaryCta.to} className="btn btn--primary nav__cta" data-strike>
             {primaryCta.label}
           </Link>
           <button
@@ -188,6 +184,7 @@ export function Nav() {
             onClick={() => setSheetOpen((open) => !open)}
           >
             <Icon name={sheetOpen ? 'close' : 'menu'} size={22} />
+            <span className="nav__burger-label">{sheetOpen ? 'Close' : 'Menu'}</span>
           </button>
         </div>
       </div>
@@ -218,7 +215,7 @@ export function Nav() {
                 setPaletteOpen(true)
               }}
             >
-              Ask Blizad
+              Ask BlizAd
             </button>
             {links.map((link) => (
               <Link key={link.to} to={link.to} className="sheet__link">

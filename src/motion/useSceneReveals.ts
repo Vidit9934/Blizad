@@ -4,24 +4,24 @@ import { SplitText } from 'gsap/SplitText'
 import { useGSAP } from '@gsap/react'
 import { MQ } from './MotionProvider'
 
-/** Seconds the preloader occupies on a first visit (see preloader.css). */
-const PRELOADER_SECONDS = 1.3
+/** Seconds the hero waits before `arrival` reveals start (lets first paint settle). */
+const ARRIVAL_SECONDS = 0.1
 
 /**
- * `data-reveal-delay="0.2"` → 0.2s. `"arrival"` or `"arrival+0.2"` waits for the
- * preloader on a first visit and starts almost at once on repeat visits.
+ * `data-reveal-delay="0.2"` → 0.2s. `"arrival"` or `"arrival+0.2"` starts
+ * almost at once after first paint.
  */
 function parseDelay(value: string | undefined) {
   if (!value) return 0
   if (!value.startsWith('arrival')) return Number(value) || 0
   const extra = Number(value.slice('arrival'.length)) || 0
-  return (document.documentElement.dataset.seen ? 0.1 : PRELOADER_SECONDS) + extra
+  return ARRIVAL_SECONDS + extra
 }
 
 /**
  * Declarative reveals for everything inside `scope`:
  *  - `data-reveal="lines"`  line-mask reveal (yPercent 110 → 0), staggered in reading order
- *  - `data-reveal="scrub"`  words scrub from 18% to 100% opacity with scroll
+ *  - `data-reveal="scrub"`  words scrub from 60% to 100% (never below readable contrast) opacity with scroll
  *  - `data-reveal="rise"`   a quiet block entrance for non-text pieces (used sparingly)
  *  - `data-reveal="image"`  mask reveal (clip-path from the bottom) + 1.08 → 1 settle on inner <img>s
  *  - `data-parallax`        ±6% yPercent scrub (big images only; put it on the <img>, not the frame)
@@ -78,7 +78,7 @@ export function useSceneReveals(scope: RefObject<HTMLElement | null>) {
           const split = SplitText.create(el, { type: 'words' })
           gsap.fromTo(
             split.words,
-            { opacity: 0.18 },
+            { opacity: 0.6 },
             {
               opacity: 1,
               ease: 'none',

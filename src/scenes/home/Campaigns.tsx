@@ -58,7 +58,7 @@ function Device({ slot, c, label, children, px, py, scroll, active, setActive }:
 }
 
 /**
- * "Campaigns we've run": one desk of devices instead of a sideways slide row (no pin: DESIGN.md allows one,
+ * "How we'd advertise you." while any campaign is unconfirmed, "Campaigns we've run." once all are real: one desk of devices instead of a sideways slide row (no pin: DESIGN.md allows one,
  * Builds). Laptop = the search ad, tablet = the landing page the feed ad leads to, two phones = Meta feed
  * and story. Words live inside the devices; outside them only the title and one "Sample ads" tag while any
  * campaign is unconfirmed. Desktop: depth on pointer and scroll (framer, transform only), hover brings a
@@ -96,15 +96,14 @@ export function Campaigns() {
   const unconfirmed = CAMPAIGNS.some((c) => !c.confirmed)
 
   return (
-    <section ref={scope} id="campaigns" className="campaigns section-y" aria-labelledby="campaigns-title" data-product-screen>
+    <section ref={scope} data-storm="medium" id="campaigns" className="campaigns section-y" aria-labelledby="campaigns-title" data-product-screen>
       <div className="container-x flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
-          <p className="eyebrow">02 — Campaigns</p>
-          <h2 id="campaigns-title" className="display mt-4" data-reveal="lines">
-            Campaigns we’ve run.
+          <h2 id="campaigns-title" className="display" data-reveal="lines">
+            {unconfirmed ? 'How we’d advertise you.' : 'Campaigns we’ve run.'}
           </h2>
         </div>
-        {unconfirmed && <PlaceholderTag label="Sample ads" />}
+        {unconfirmed && <PlaceholderTag label="Sample ads" visitorFacing />}
       </div>
 
       <div ref={stage} className="desk container-x" data-live={(!stills && fine) || undefined} onPointerMove={onMove} onPointerLeave={onLeave}>

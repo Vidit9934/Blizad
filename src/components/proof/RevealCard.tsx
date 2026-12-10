@@ -59,14 +59,14 @@ export function RevealCard({ client: c, style }: { client: Client | null; style:
             className="relative overflow-hidden rounded-[20px] border border-line-strong bg-elev shadow-[0_40px_90px_-30px_rgba(0,0,0,0.9)]"
           >
             {c.cover ? (
-              <img src={c.cover} alt="" className="aspect-[4/5] w-full object-cover" />
+              <img src={c.cover} width={800} height={1000} alt="" className="aspect-[4/5] w-full object-cover" />
             ) : (
               <div className={cn('grid aspect-[4/5] w-full place-items-center', c.logoOnDark ? 'bg-bg' : 'bg-fg')}>
                 <img src={c.logo} alt="" width={168} height={168} className="w-3/5 rounded-2xl object-contain" />
               </div>
             )}
             {c.result?.confirmed && (
-              <p className="absolute inset-x-3 bottom-3 rounded-xl bg-bg/85 px-3 py-2 text-sm font-semibold text-spark">{c.result.value}</p>
+              <p className="absolute inset-x-3 bottom-3 rounded-xl bg-bg/85 px-3 py-2 text-sm font-semibold text-cyan">{c.result.value}</p>
             )}
           </motion.div>
         )}

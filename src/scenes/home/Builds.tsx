@@ -75,7 +75,7 @@ export function Builds() {
   )
 
   return (
-    <section ref={scope} id="builds" className="builds" aria-labelledby="builds-title" data-product-screen data-beat="3">
+    <section ref={scope} data-storm="medium" id="builds" className="builds" aria-labelledby="builds-title" data-product-screen data-beat="3">
       <div className="builds__head shell shell--wide">
         <h2 id="builds-title" className="t-display">
           Products we’ve engineered.
@@ -95,7 +95,7 @@ export function Builds() {
         <li className="build build--next">
           <p className="t-title">Your product, next.</p>
           <p className="t-small">From idea to launch, with marketing ready on day one.</p>
-          <Link to={primaryCta.to} className="btn btn--primary btn--large">
+          <Link to={primaryCta.to} className="btn btn--primary btn--large" data-strike>
             {primaryCta.label}
           </Link>
         </li>
@@ -149,7 +149,7 @@ function BuildPanel({ build, index }: { build: Build; index: number }) {
           data-cursor="Visit"
           onClick={() => track('case_study_view', { service_name: build.id })}
         >
-          Visit site
+          Visit<span className="sr-only"> {build.name}</span> site
           <Icon name="external" size={18} />
         </a>
       </div>

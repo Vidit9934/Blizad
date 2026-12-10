@@ -7,11 +7,11 @@
 
 .page-hero__title {
   max-width: 14ch;
-  font-size: clamp(3rem, 9vw, 8.5rem);
+  font-size: var(--fs-48-136);
   /* Matches the Hero's own bold weight (v5) — at light weight, Jakarta Sans reads
      as a visibly different typeface from the Hero headline, not just a thinner one. */
   font-weight: var(--weight-display-heavy);
-  letter-spacing: -0.055em;
+  letter-spacing: var(--track-tight);
   line-height: 0.95;
 }
 
@@ -69,7 +69,7 @@
   top: calc(var(--nav-offset) + 32px);
   font-size: var(--step-title);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-tight);
   line-height: 1.1;
 }
 
@@ -167,9 +167,9 @@
 }
 
 .group-block__word {
-  font-size: clamp(3rem, 9vw, 7.5rem);
+  font-size: var(--fs-48-120);
   font-weight: 600;
-  letter-spacing: -0.06em;
+  letter-spacing: var(--track-tight);
   line-height: 0.95;
 }
 
@@ -201,9 +201,9 @@
 
 .service-row__name {
   font-family: var(--font-display);
-  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  font-size: var(--fs-22_4-32);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-tight);
 }
 
 .service-row__line {
@@ -363,9 +363,9 @@
 }
 
 .case__name {
-  font-size: clamp(2.25rem, 4.4vw, 4rem);
+  font-size: var(--fs-36-64);
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--track-tight);
 }
 
 .case__category {
@@ -421,9 +421,9 @@
 
 .values h3 {
   margin-bottom: 8px;
-  font-size: clamp(1.4rem, 2.2vw, 1.875rem);
+  font-size: var(--fs-22_4-30);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-tight);
 }
 
 .values p {
@@ -465,9 +465,9 @@
   border: 1px dashed #2c4767;
   background: var(--midnight-raised);
   font-family: var(--font-display);
-  font-size: 0.9375rem;
+  font-size: var(--fs-15);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-tight);
   color: var(--muted);
 }
 
@@ -485,7 +485,7 @@
   font-family: var(--font-display);
   font-style: normal;
   font-weight: 400;
-  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-size: var(--fs-18-22);
   line-height: 1.45;
 }
 
@@ -532,19 +532,3 @@
   padding-left: 1.2em;
 }
 
-/* Page close CTA band */
-
-.page-cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s4);
-}
-
-.page-cta h2 {
-  max-width: 16ch;
-  font-size: var(--step-display);
-  font-weight: var(--weight-display-heavy);
-  letter-spacing: -0.05em;
-}

@@ -14,7 +14,7 @@ const srcSet = (base: string) => `${base}-720.webp 720w, ${base}-1080.webp 1080w
 
 function Creative({ c, className, sizes = '320px' }: { c: Campaign; className: string; sizes?: string }) {
   return c.creative ? (
-    <img src={`${c.creative}-720.webp`} srcSet={srcSet(c.creative)} sizes={sizes} alt="" loading="lazy" decoding="async" className={cn('object-cover', className)} />
+    <img src={`${c.creative}-720.webp`} srcSet={srcSet(c.creative)} sizes={sizes} width={720} height={900} alt="" loading="lazy" decoding="async" className={cn('object-cover', className)} />
   ) : (
     <div className={cn('bg-[radial-gradient(90%_70%_at_30%_20%,color-mix(in_oklab,var(--accent)_45%,transparent),var(--bg-elev-2)_70%)]', className)} />
   )
@@ -100,7 +100,7 @@ export function LaptopDevice({ c }: { c: Campaign }) {
               {c.thumbs?.length ? (
                 <div className="mt-[1.6cqw] grid grid-cols-3 gap-[1cqw]" aria-hidden>
                   {c.thumbs.map((t) => (
-                    <img key={t} src={`${t}-720.webp`} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[1cqw] object-cover" />
+                    <img key={t} src={`${t}-720.webp`} width={720} height={540} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[1cqw] object-cover" />
                   ))}
                 </div>
               ) : null}

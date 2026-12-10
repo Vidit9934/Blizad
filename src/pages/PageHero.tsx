@@ -40,20 +40,6 @@ export function PageHero({ title, line, crumbs, children }: PageHeroProps) {
   )
 }
 
-/** The named CTA that closes every inner page. */
-export function PageCta({ title = 'Your next stage of growth starts here.' }: { title?: string }) {
-  return (
-    <PageSection>
-      <div className="shell shell--wide page-cta">
-        <h2>{title}</h2>
-        <Link to="/contact" className="btn btn--primary btn--large">
-          Start a project
-        </Link>
-      </div>
-    </PageSection>
-  )
-}
-
 /** Reveals for a page body section. */
 export function PageSection({ children, className = '', id, labelledBy }: { children: ReactNode; className?: string; id?: string; labelledBy?: string }) {
   const scope = useRef<HTMLElement>(null)

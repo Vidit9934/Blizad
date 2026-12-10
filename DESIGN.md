@@ -3,7 +3,7 @@ version: v10
 name: Blizad
 description: Showcase site for Blizad, a Raipur growth company where one team runs the campaigns, the search visibility and the software. It should leave a founder thinking "these people move fast and know exactly what they are doing".
 colors:
-  ground: "#07070A"      # v10 ground (was #0A0A0C)
+  ground: "#0B1626"      # v11 Night Navy (was #07070A)
   ground-v9: "#0A0A0C"      # Midnight — dominant surface (v5 near-black; frontmatter fixed in v6, no color change)
   ground-deep: "#050506" # lower end of the midnight gradient
   ground-raised: "#151518" # elevation by lightness on dark
@@ -13,17 +13,17 @@ colors:
   ink-dark: "#0A0A0C"    # text on ice/white
   muted: "#A9B8CC"       # secondary text on midnight
   muted-dark: "#3D4F66"  # secondary text on ice
-  signal: "#2B4BFF"      # v10 Blitz Blue — action, Marketing aisle, manifesto (was #087CFA)
-  spark: "#E8FF47"       # v10 lightning yellow — Tools aisle, live dots, emphasis. Small doses
+  signal: "#0A7CFF"      # v11 Bolt Blue (v10 Blitz Blue #2B4BFF superseded) — action, Marketing aisle, manifesto (was #087CFA)
+  spark: "#00D9FF"       # v11: lime removed, cyan accent (was #E8FF47) — Tools aisle, live dots, emphasis. Small doses
   light: "#00BFEF"       # Cyan — light and atmosphere only, never body text
 typography:
   display:
-    fontFamily: Clash Display (v10)
-    fontSize: clamp(2.5rem, 6vw, 6rem)
-    fontWeight: 600 to 800
-    letterSpacing: -0.025em to -0.03em
+    fontFamily: Hubot Sans (v13, condensed to 80% on h1/h2 and the .t-* display classes)
+    fontSize: clamp(2.75rem, 1.4rem + 4.8vw, 5.5rem)
+    fontWeight: 700 to 850
+    letterSpacing: 0
   body:
-    fontFamily: General Sans (v10)
+    fontFamily: Mona Sans (v13)
     fontSize: 1rem
     lineHeight: 1.6
   mono:
@@ -44,6 +44,46 @@ components:
     rounded: "{rounded.pill}"
     padding: 14px 26px
 ---
+
+## v13 — thundersnow (2026-12-09): supersedes the v11/v12 type and the Background stack below
+
+**Why.** Owner-approved from `THUNDERSNOW-UPDATE.md`: the owner disliked Sora + Inter, and the name should carry the concept. BlizAd = blizzard + bolt = **thundersnow**, lightning inside a snowstorm. The storm is reach (ads, impressions, noise); the strike is the result (one customer, one action). The page never explains the name in words; the weather tells it.
+
+- **Type.** Hubot Sans (display, width axis at `--display-stretch: 80%`, weight 700-850, tracking 0) + Mona Sans (body, normal width), self-hosted wdth+wght variable files in `public/fonts`. Only h1/h2, `.t-hero`, `.t-display`, `.t-statement` and `.hero2__title` are condensed; h3/h4, labels and the `.font-display` utility stay normal width because small text clogs when condensed. `--step-hero` is 44 to 88px, `--step-display` 38px. JetBrains Mono is unchanged.
+- **Colour roles.** Ice-white = the storm (`--snow` #EAF4FF), cyan = the lightning, Bolt Blue = action. Same palette as v11/v12 with clearer jobs, not a rebrand. New tokens: `--snow`, `--flash`, `--storm-cloud`, `--strike-ms`, `--strike-min-gap`, `--wind-angle`.
+- **Snow replaces the cyan signal motes.** One shared wind (`weather.ts`, 20deg off vertical), three depths (far/mid/near), 110 flakes (45 under 700px), near flakes drawn from a pre-rendered sprite. Scroll speed is the gust (`useScrollVelocity`), which replaces the echo rings (removed, with their CSS). Reduced motion draws one still frame.
+- **The bolt (visible lightning).** Each strike draws a thin jagged bolt with forking branches (`lightning.ts` geometry, drawn by `LightningLayer.tsx` in an SVG **inside the Atmosphere stack, behind all content, the nav and every icon**, `pointer-events: none`). It is faint, background weather: `far` bolts (60% of ambient) are thin and dim, `near` ones a little brighter (group opacity ceiling .5 / .85, halo + body + pale core, no SVG filter), plus a faint glow in the sky where each bolt leaves. Ambient, arrival and Ask bolts land on a random point of the sky (never within 22% of the viewport of the previous one, preferring the opposite half; 1 in 5 in a heavy storm lands on the 3D bolt), and the wide flash is centred on the bolt, not always on the 3D bolt. A click on a `data-strike` element (nav logo, Start a project) sends a near bolt onto it (near the top of the page it runs on down behind the content), a small ring (max 3x) and the element's 650ms `is-struck` glow.
+- **Two tiers, two caps (photosensitivity, WCAG 2.3.1, hard limits and not tuning knobs).** *Bolt:* a thin line, so it may repeat: at most 3 pulses per bolt and one bolt per 1.2s (`MIN_BOLT_GAP_MS`), i.e. at most 2.5 pulses per second. *Flash:* the wide radial glow, the 3D shader burst and the snow lighting stay capped at one per 8s (`MIN_FLASH_GAP_MS`) with peak opacity .16 (`FLASH_PEAK`), a two-pulse 420ms curve. A bolt always plays when its gap allows; the flash joins it only if 8s have passed. Nothing fires under reduced motion or a hidden tab, and ambient/arrival strikes never fire while an input is focused or the Ask dialog, mobile sheet or mega menu is open. Everything goes through `strike()` in `src/components/immersive/strike.ts`.
+- **When strikes fire.** One arrival strike ~0.7s after load (no storage gating), ambient every 4-7s in full/heavy storm scenes, 7-11s medium, 12-18s light, none in calm ones, and **the strike answers the visitor**: `data-strike` on the nav logo (the bolt hits the logo, then the link navigates home as usual) and the four "Start a project" links, and Ask BlizAd on submit. Marketing/Tech/Tools links do not strike. Navigation never waits for it.
+- **Storm clears as you scroll.** `data-storm="full|heavy|medium|light|calm"` on home sections (hero full; proof and manifesto heavy; builds, campaigns, shelf, tools medium; how and founders light; FAQ and footer calm). One IntersectionObserver in `Atmosphere` eases `weather.stormLevel`, which scales flake count and wind. Inner pages default to light.
+- **3D.** The electric-field filaments are faint at rest (x0.18) and burn during a strike (`uFlash`) or when a strike control is hovered (`uCharge`); noise scale 2.1 to 1.6 so they read as lightning, not veins. drei `<Sparkles>` is replaced by `WindSnow` (50 / 30 lite points moving along `weather.wind`). A fresnel frost rim (a separate additive mesh, not a patched material) makes the bolt read as ice. The stacked hero bolt is fitted into the pixel gap between the nav and the hero copy, so it no longer clips at ~800px.
+- **Fallback.** `BoltFallback` lifts its glow on every bolt, so phones get the interaction without WebGL.
+- **Open.** Nothing here was profiled on a real GPU or a mid-range Android phone (the 1440px long-task gate already fails on software WebGL). Between 1024 and 1099px the stacked bolt is small (about 130px gap).
+
+## v12 — home page update (2026-12-09): supersedes the v11 home order and the hero wording
+
+**Why.** Owner-approved from `FRONTEND-UPDATE.md` (landing review of `/`): the offer sat under the fold, the catalogue appeared twice and the page was 15,057px long.
+
+- **Hero.** The locked "MARKETING. TECH. TOOLS." headline is released. H1 "Turn ad spend into customers.", white sub-line naming the offer, ONE filled button (Start a project) plus a quiet WhatsApp link, then the Ask bar ("Not sure? Ask BlizAd"). Marketing / Tech / Tools are now a row of real links under it (hover tints the bolt and swaps the fan). The fan shows the three live builds at rest. The tagline "Built for momentum." lives in the footer only. Copy: `site.hero`.
+- **Home order (10 sections).** Hero / proof (figures + client roll call) / problem (one line) / builds (the only pin) / campaigns / marketplace shelf / tools (one row of three) / how it works / founders (+ confirmed testimonials only) / FAQ / footer (closing CTA, with the line "Let's see if this makes sense for your business."). The split scene is deleted; the stack builder lives on `/tools`.
+- **Campaigns title.** "How we'd advertise you." while any campaign is unconfirmed; "Campaigns we've run." only when all are real.
+- **No numbered eyebrows** on home scenes. The cyan accent phrase is used once after the hero: the second sentence of the problem line. Other H2s are one colour.
+- **3D.** Only Hero and Manifesto carry `data-3d`. One glass bolt; the three-shard fan and the `split` pose are gone.
+- **Tokens.** `--bolt-text` `#3D95FF` (5.28:1 on raised, 6.0:1 on ground) for Bolt Blue text under 18px. Inactive How-it-works steps dim by colour (`--muted`), never opacity.
+- **Open.** Page height is about 11,200px at 1280 against a 10,500px target.
+
+## v11 — audit pass (2026-12-09): supersedes every colour, font and weight value below
+
+**Why.** Owner-approved from the 2026-11-29 UI/UX scorecard (5.2/10) and `BLIZAD-WEBSITE-CHANGES.md`. The glass lightning-bolt hero, its electric-field shader and all interactions are kept on purpose; only colour changed.
+
+- **Palette.** Night Navy ground `#0B1626` (deep `#08111D`, raised `#11223A`, line `#1E3553`), Bolt Blue `#0A7CFF` (pressed / link-on-light `#0062D6`), Cyan `#00D9FF` (accent on dark, focus), paper `#F4F8FC`, navy ink `#0B2552`, button ink `#04121F`. Muted `#93A6BF` on dark, `#4A5B72` on light only. **Lime `#E8FF47` and `--spark` are deleted; no lime anywhere.** Aisle colour code: Marketing = Bolt Blue, Tech = white, Tools = Cyan.
+- **Signature.** `--grad` (`#0A7CFF → #00D9FF`) is for the primary button fill (dark ink, never white), the logo mark and one hairline under the header. Never a section wash. One accent per screen.
+- **Type.** Sora (display, 500-700) + Inter (body, 400-600), self-hosted in `public/fonts` (`src/styles/fonts.css`, metric-matched fallbacks, only Latin preloaded). JetBrains Mono only for small eyebrow labels; inputs use the body face. Display tracking is never tighter than -0.02em; `--weight-display-heavy` is 700. Scale steps: 12 / 14 / 16 / 18 / 24 / 32 / 48, fluid only for `--step-hero` (48 to 72).
+- **Light bands.** One pattern: `.scene--ice` (paper ground, navy headings, pressed-blue links).
+- **Footer wordmark.** "BlizAd" at ~8% opacity, a watermark and not a third logo.
+- **Header.** WhatsApp + Start a project only (Ask lives in the hero, mega menu and Ctrl K), 38px mark, 44px targets, labelled Menu button on tablets, gradient hairline.
+- **Home order (phase 3).** Hero / split scene / proof numbers / campaigns / marketplace shelf / stack builder / tools / manifesto / builds / client roster / how / founders / FAQ / footer (the single closing CTA). Marquees, the closing section and per-page CTA bands are removed; scenes other than the hero and Builds stay at or under 170vh.
+- **Baked media.** The duotone clips in `public/media/video` were encoded with the old indigo LUT (`#07070A → #7B93FF`) and need `npm run media:video` with the new endpoints.
 
 ## v10 — the current: growth marketplace + immersive layer (supersedes any conflicting v5-v9 text below)
 
@@ -168,8 +208,8 @@ The Blizad bolt is now a persistent **3D object** (`src/three/Scene3DCanvas.tsx`
 
 ## Background stack (back to front)
 
-1. Midnight vertical gradient. 2. Two drifting blue/cyan radial lights (34s and 47s loops). 3. One canvas of ≤ 80 signal motes drifting on a freely-curving heading, DPR ≤ 1.5, paused offscreen and when the tab is hidden. 4. A persistent light cone, positioned by `--cone-x`/`--cone-y` (written every frame by `Scene3DCanvas.tsx`, projecting the bolt's world-origin position through the current beat's camera — it never moves, only the camera does) so it sits behind the signature object in every chapter, not just the hero. 5. One static SVG grain tile, 3%, overlay. 6. Vignette. 7. Echo rings: 2-3 concentric rings centred on the same cone point, scaling/fading with `useScrollVelocity()` (the already-shared physics signal — no new listener).
-Reduced motion keeps 1, 4, 5, 6 (echo rings aren't mounted; the cone holds its CSS default position with nothing to chase).
+**(v13, thundersnow)** 1. Midnight vertical gradient. 2. Two drifting storm-cloud/cyan radial lights (34s and 47s loops). 3. One canvas of wind-driven snow (see v13). 4. A persistent light cone, positioned by `--cone-x`/`--cone-y` (written on `.atmosphere` by `Shards` in `ImmersiveCanvas.tsx`, projecting the bolt's position each frame), brightened for the length of a strike. 5. The sheet-lightning flash (opacity only, capped). 6. One static SVG grain tile, 3%. 7. Vignette. The echo rings of v7-v12 are gone.
+Reduced motion keeps everything except the flash: the snow is one still frame and nothing strikes (the cone holds its CSS default position).
 
 - **Why this changed from v6.** v6's own list named 8 layers; only 5 were actually built. `.atmosphere__grid` was a literal cartesian grid (`linear-gradient`, 96px cells) with motes locked to travel only along its lines — this *was* the circuit-board-diagram look, confirmed in the CSS/JS, not an impression — and items 4/8 (the cone, the echo rings) were documented across v4-v6 but never shipped outside the hero's own scoped `.hero__cone`. v7 closes that doc/code drift: the grid and its mote lock are gone, and items 4/7 are now real, persistent layers. A per-scene animated `--ground` tone-shift token (the old item 7) was evaluated and not built — the existing `.scene--ice` opaque-panel cut already does this job structurally (paper rooms are opaque over the stage, per the Colors section), and animating the token underneath it would cost a transition nothing currently reads.
 

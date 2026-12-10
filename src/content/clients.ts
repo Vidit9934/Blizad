@@ -17,7 +17,7 @@ export interface Client {
   /** true = the artwork already reads on a dark background. */
   logoOnDark: boolean
   sector: Claim<string>
-  /** What Blizad did, e.g. ["Meta Ads", "Website"]. */
+  /** What BlizAd did, e.g. ["Meta Ads", "Website"]. */
   work: Claim<string[]>
   aisles: Aisle[]
   /** 4:5 hero image of the work (ad creative, site, shoot). Needs the client's OK. */
@@ -54,7 +54,7 @@ export const CLIENTS: Client[] = [
   { id: 'harmoniq', name: 'Harmoniq Studioz', href: IG('harmoniq.studioz'), logo: logo('harmoniq'), logoOnDark: true,
     sector: tbc('Music'), work: tbc(['Social']), aisles: ['marketing'] },
   // not linked on blizad.in: ask the team for the URL
-  { id: 'migrato', name: 'Migrato', href: '', logo: logo('migrato'), logoOnDark: false,
+  { id: 'migrato', name: 'Migrato', href: '', logo: logo('migrato'), logoOnDark: true, // white wordmark on transparent: needs the dark plate
     sector: tbc('Immigration'), work: tbc(['Google Ads']), aisles: ['marketing'] },
   // link on blizad.in is "#": ask the team for the URL
   { id: 'brusio-rebelle', name: 'Brusio Rebelle', href: '', logo: logo('brusio-rebelle'), logoOnDark: true,
@@ -63,19 +63,16 @@ export const CLIENTS: Client[] = [
 
 export const FEATURED = CLIENTS.filter((c) => c.featured).slice(0, 5)
 
-/** Home "roll call" scene copy. The count is the length of the list shown, never a claim (no "50+" here). */
+/** Hero trust line, built from the roster so it never drifts: "Trusted by A, B, C and N more". */
+export const TRUST_LINE = (() => {
+  const named = FEATURED.slice(0, 3)
+  const more = CLIENTS.length - named.length
+  return `Trusted by ${named.map((c) => c.name).join(', ')} and ${more} more`
+})()
+
+/** Home client roll call (inside the proof band). The count is the length of the list shown, never a claim (no "50+" here). */
 export const ROSTER = {
-  eyebrow: '07 — Clients',
   title: 'Brands that moved with us.',
-  lead: 'From real estate and wellness to music and fashion: the teams that trusted the Blizad crew with their growth.',
   shown: (n: number) => `${n} brands shown`,
   link: { label: 'See the work', to: '/work' },
-}
-
-/** Roll-call backdrop: Pexels stock (a concert crowd raising phones), duotone baked in. Illustration only. */
-export const ROSTER_MEDIA = {
-  webm: '/media/video/crowd.webm',
-  mp4: '/media/video/crowd.mp4',
-  poster: '/media/video/crowd-poster.webp',
-  poster960: '/media/video/crowd-poster-960.webp',
 }

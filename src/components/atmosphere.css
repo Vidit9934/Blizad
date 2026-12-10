@@ -5,6 +5,9 @@
   pointer-events: none;
   overflow: hidden;
   contain: strict;
+  /* Written by ImmersiveCanvas (screen position of the bolt); these are the no-WebGL defaults. */
+  --cone-x: 72%;
+  --cone-y: 42%;
 }
 
 .atmosphere > * {
@@ -30,14 +33,14 @@
 .atmosphere__light--a {
   left: -18vmax;
   top: -26vmax;
-  background: radial-gradient(closest-side, rgba(8, 124, 250, 0.2), transparent 70%);
+  background: radial-gradient(closest-side, rgba(60, 110, 170, 0.18), transparent 70%);
   animation: drift-a 34s ease-in-out infinite alternate;
 }
 
 .atmosphere__light--b {
   right: -24vmax;
   bottom: -30vmax;
-  background: radial-gradient(closest-side, rgba(0, 191, 239, 0.12), transparent 70%);
+  background: radial-gradient(closest-side, rgba(0, 217, 255, 0.12), transparent 70%);
   animation: drift-b 47s ease-in-out infinite alternate;
 }
 
@@ -58,59 +61,28 @@
   height: 100%;
 }
 
-/* Persistent light cone, positioned via --cone-x/--cone-y (written by
-   Scene3DCanvas.tsx's useFrame, projecting the object's screen position each
+/* Persistent light cone, positioned via --cone-x/--cone-y (written on .atmosphere by
+   ImmersiveCanvas.tsx's Shards useFrame, projecting the object's screen position each
    beat) so it always sits behind the signature object in every chapter, not
    just the hero. A background-position tween only — no filter, no blend mode. */
 .atmosphere__cone {
-  --cone-x: 72%;
-  --cone-y: 42%;
+  opacity: 0.7; /* strike.ts lifts it to 1 for the length of a strike */
   background: radial-gradient(
     38vmax 52vmax at var(--cone-x) var(--cone-y),
-    rgba(0, 191, 239, 0.14),
+    rgba(0, 217, 255, 0.14),
     transparent 62%
   );
 }
 
-/* Echo rings: concentric, faint, expanding and fading with scroll velocity
-   (EchoRings in Atmosphere.tsx, driven by the already-shared useScrollVelocity
-   signal). Transform/opacity only — box-shadow rings, no filter: blur(). */
-.atmosphere__echo {
-  --echo-scale: 1;
-  --echo-opacity: 0.12;
-}
-
-.atmosphere__echo-ring {
-  position: absolute;
-  left: var(--cone-x, 72%);
-  top: var(--cone-y, 42%);
-  border-radius: 50%;
-  border-style: solid;
-  background: transparent;
-  transform: translate(-50%, -50%) scale(var(--echo-scale));
-  opacity: var(--echo-opacity);
-  will-change: transform, opacity;
-}
-
-.atmosphere__echo-ring--a {
-  width: 22vmax;
-  height: 22vmax;
-  border-width: 1px;
-  border-color: rgba(0, 191, 239, 0.55);
-}
-
-.atmosphere__echo-ring--b {
-  width: 38vmax;
-  height: 38vmax;
-  border-width: 1px;
-  border-color: rgba(8, 124, 250, 0.4);
-}
-
-.atmosphere__echo-ring--c {
-  width: 56vmax;
-  height: 56vmax;
-  border-width: 1px;
-  border-color: rgba(0, 191, 239, 0.25);
+/* Sheet lightning: a soft radial behind the bolt, opacity 0 at rest. strike.ts plays one 420ms opacity
+   keyframe on it (peak capped at FLASH_PEAK = .16, see strike.ts). Opacity only: no filter, no blend mode. */
+.atmosphere__flash {
+  opacity: 0;
+  background: radial-gradient(
+    60vmax 60vmax at var(--flash-x, var(--cone-x)) var(--flash-y, var(--cone-y)),
+    var(--flash),
+    transparent 70%
+  );
 }
 
 /* 5. Film grain — one static tile, never animated. Normal blending on purpose:
@@ -130,10 +102,8 @@
   .atmosphere__light {
     animation: none;
   }
-  /* EchoRings isn't mounted under reduced motion (Atmosphere.tsx gates it on
-     `enabled`); the cone has nothing to chase (no 3D layer running either), so
-     it just holds its CSS default position — no JS, no tween. */
-  .atmosphere__echo-ring {
+  /* No strikes under reduced motion (Atmosphere.tsx never enables them); the snow is one still frame. */
+  .atmosphere__flash {
     display: none;
   }
 }

@@ -18,31 +18,57 @@
   }
 }
 
-/* v5 client roll call: one sentence of names, each followed by its avatar where a comma would go. */
+/* Client index: ruled two-column list. Every row has the same parts in the same place: number, avatar, name, arrow.
+   Columns fill left to right (01 02 / 03 04 ...), 12 clients make 6 even rows. */
 .rollcall {
   margin: 0;
   padding: 0;
-  font-family: var(--ff-display);
-  font-weight: 600;
-  font-size: clamp(1.9rem, 4.2vw, 4rem);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(32px, 4.5vw, 64px);
+  border-bottom: 1px solid var(--line);
+  counter-reset: client;
 }
 .rollcall__item {
-  display: inline-block;
-  max-width: 100%;
-  margin-right: 0.28em;
-  /* the name may wrap inside itself, but its avatar never lands alone on a new line */
-  white-space: nowrap;
-  transition: opacity 0.3s var(--ease-out);
+  counter-increment: client;
+  border-top: 1px solid var(--line);
+  transition: border-color 0.3s var(--ease-out);
+}
+.rollcall__row {
+  display: grid;
+  grid-template-columns: 28px 44px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 16px;
+  min-height: 84px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.rollcall__row::before {
+  content: counter(client, decimal-leading-zero);
+  font-family: var(--ff-mono);
+  font-size: var(--step-micro);
+  color: var(--muted);
+}
+.rollcall__avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: #fff;
+  filter: grayscale(1);
+  opacity: 0.9;
+  transition:
+    filter 0.3s var(--ease-out),
+    opacity 0.3s var(--ease-out);
 }
 /* avoid-ai-design-ignore: C6 - Blitz Blue → white fill sweep over a flat --fg base; background-clip is the mechanism */
 .rollcall__name {
-  white-space: normal;
+  font-family: var(--ff-display);
+  font-size: var(--step-title);
+  font-weight: 600;
+  line-height: 1.1;
   color: transparent;
-  text-decoration: none;
   /* layer 1: the sweep (0% wide at rest), layer 2: the resting colour, var(--fg) at 0.92 */
   background:
     linear-gradient(90deg, var(--accent) 0%, #fff 100%) 0 0 / 0% 100% no-repeat,
@@ -50,41 +76,82 @@
   -webkit-background-clip: text;
   background-clip: text;
   transition: background-size 0.4s var(--ease-out);
-  border-radius: 4px;
+}
+.rollcall__go {
+  color: var(--muted);
+  text-align: right;
+  transition: color 0.3s var(--ease-out);
 }
 .rollcall__item[data-on] .rollcall__name,
-.rollcall__name:focus-visible {
+.rollcall__row:focus-visible .rollcall__name {
   background-size:
     100% 100%,
     100% 100%;
 }
-.rollcall__name:focus-visible {
+.rollcall__item[data-on] .rollcall__avatar,
+.rollcall__row:focus-visible .rollcall__avatar {
+  filter: none;
+  opacity: 1;
+}
+.rollcall__item[data-on] .rollcall__go,
+.rollcall__row:focus-visible .rollcall__go {
+  color: var(--cyan);
+}
+.rollcall__row:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
-.rollcall__avatar {
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-left: 0.28em;
-  vertical-align: -0.04em; /* centred on the cap height of uppercase Clash Display */
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  object-fit: cover;
-}
-@media (hover: hover) {
-  .rollcall[data-active] > .rollcall__item:not([data-on]) {
-    opacity: 0.28;
-  }
-}
-/* touch and reduced motion: no floating card (above) and a calmer size that wraps naturally */
-@media (hover: none), (prefers-reduced-motion: reduce) {
+/* one column of rows */
+@media (max-width: 899px) {
   .rollcall {
-    font-size: 1.75rem;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .rollcall__name,
+  .rollcall__row {
+    min-height: 64px;
+  }
+}
+/* phones: two compact tiles per row, avatar above the name, no numbers or arrows (the whole tile is the link) */
+@media (max-width: 559px) {
+  .rollcall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 24px;
+    border-bottom: 0;
+  }
   .rollcall__item {
+    border-top: 0;
+  }
+  .rollcall__row {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    align-content: start;
+    gap: 10px;
+    min-height: 0;
+  }
+  .rollcall__row::before,
+  .rollcall__go {
+    display: none;
+  }
+  .rollcall__avatar {
+    width: 40px;
+    height: 40px;
+  }
+  .rollcall__name {
+    font-size: var(--step-small);
+    font-weight: 700;
+  }
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .rollcall__name,
+  .rollcall__avatar,
+  .rollcall__go {
     transition: none;
+  }
+}
+@media (hover: none) {
+  .rollcall__avatar {
+    filter: none;
+    opacity: 1;
   }
 }
 @media (forced-colors: active) {
@@ -92,7 +159,7 @@
     color: LinkText;
     background: none;
   }
-  span.rollcall__name {
+  span.rollcall__row .rollcall__name {
     color: CanvasText;
   }
 }
@@ -170,7 +237,7 @@
   margin: 0 -7%;
   padding-top: 2.6%;
   border-radius: 0 0 40% 40% / 0 0 100% 100%;
-  background: linear-gradient(#2b2b35, #101015 70%);
+  background: linear-gradient(#1b2d47, var(--midnight-raised) 70%);
   box-shadow: 0 30px 50px -24px rgba(0, 0, 0, 0.95);
 }
 .device__base::after {
@@ -196,7 +263,7 @@
 .desk__label {
   margin-top: 14px;
   font-family: var(--ff-mono);
-  font-size: 0.75rem;
+  font-size: var(--fs-12);
   letter-spacing: 0.04em;
   color: var(--fg-muted);
   text-align: center;
@@ -205,9 +272,9 @@
   display: block;
   margin-top: 6px;
   font-family: var(--ff-display);
-  font-size: 1.5rem;
+  font-size: var(--fs-24);
   color: var(--fg);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-tight);
 }
 
 /* desktop: devices overlap on one stage, placed in % so the composition scales with the width */
@@ -318,7 +385,16 @@
     transform: none !important; /* no depth travel off desktop */
   }
   .desk__label {
-    font-size: 0.6875rem;
+    font-size: var(--fs-11);
     letter-spacing: 0;
   }
+}
+
+/* Client logos in the hero trust strip: one light plate, desaturated, so dark and light marks are equally readable. */
+.trust-logo {
+  background: var(--paper);
+  object-fit: contain;
+  padding: 3px;
+  filter: grayscale(1) contrast(1.05);
+  opacity: 0.85;
 }

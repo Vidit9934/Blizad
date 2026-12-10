@@ -60,10 +60,12 @@ for (const width of widths) {
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready
     return {
-      bricolage: document.fonts.check('600 48px "Clash Display"'),
+      display: document.fonts.check('800 48px "Hubot Sans"'),
+      body: document.fonts.check('400 16px "Mona Sans"'),
     }
   })
-  gate(`${width}: Clash Display loaded`, fonts.bricolage)
+  gate(`${width}: Hubot Sans loaded`, fonts.display)
+  gate(`${width}: Mona Sans loaded`, fonts.body)
 
   // Per-scene screenshots + word budget
   const scenes = await page.evaluate(

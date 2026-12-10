@@ -7,7 +7,7 @@ import { PageHero, PageSection } from './PageHero'
 export function Component() {
   return (
     <>
-      <Seo title="Privacy notice" description="How the Blizad website handles enquiry details and analytics." path="/privacy" />
+      <Seo title="Privacy notice" description="How the BlizAd website handles enquiry details and analytics." path="/privacy" />
       <PageHero title="Privacy notice." line="What this website collects, and what it doesn’t." />
       <PageSection>
         <div className="shell">

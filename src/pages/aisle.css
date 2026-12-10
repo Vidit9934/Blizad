@@ -10,9 +10,9 @@
   scroll-margin-top: calc(var(--nav-offset) + 16px);
 }
 .aisle-row__name {
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-size: var(--fs-24-40);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-tight);
 }
 .aisle-row__outcome {
   margin-top: 8px;
@@ -23,7 +23,7 @@
   display: grid;
   gap: 6px;
   padding: 0;
-  font-size: 0.9375rem;
+  font-size: var(--fs-15);
 }
 .aisle-row__go {
   display: flex;

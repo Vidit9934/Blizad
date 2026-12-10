@@ -1,60 +1,69 @@
-import { useEffect, useState } from 'react'
-import { AisleHeadline } from '@/components/hero/AisleHeadline'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { AisleFan } from '@/components/hero/AisleFan'
+import { AisleLinks } from '@/components/hero/AisleLinks'
 import { AskBar } from '@/components/marketplace/AskBar'
-import { TrustStack } from '@/components/proof/ClientBand'
-import { RotatingBadge } from '@/components/ui/RotatingBadge'
+import { TrustStack } from '@/components/proof/TrustStack'
 import { BoltFallback } from '@/components/immersive/BoltFallback'
-import { site } from '@/content/site'
+import { Icon } from '@/components/Icon'
+import { TRUST_LINE } from '@/content/clients'
+import { primaryCta, site } from '@/content/site'
+import type { Aisle } from '@/content/offerings'
+import { whatsappUrl } from '@/lib/lead'
+import { track } from '@/lib/track'
 import './hero.css'
 
 /**
- * Aisle hero. Transparent section (`data-3d="hero"`) so the persistent 3D bolt shows through.
+ * Offer-first hero (v12). One H1 that says what a founder gets, one sentence on how, ONE filled button.
+ * Transparent section (`data-3d="hero"`) so the persistent 3D bolt shows through.
  * All text is in the static HTML from first paint; motion only arms on the client.
  */
 export function Hero() {
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    // first visit: wait for the preloader curtain (~2.3s); repeat visits skip it
-    const delay = document.documentElement.dataset.seen ? 150 : 1900
-    const id = window.setTimeout(() => setReady(true), delay)
-    return () => window.clearTimeout(id)
-  }, [])
+  const [hover, setHover] = useState<Aisle | null>(null)
 
   return (
-    <section data-3d="hero" data-beat="0" className="hero2 relative min-h-[100svh] pt-32" aria-label="Blizad">
+    <section data-3d="hero" data-storm="full" data-beat="0" className="hero2 relative min-h-[100svh]" aria-label="BlizAd">
       <BoltFallback className="hero2__bolt" />
       <div className="hero2__inner">
-        <div className="hero2__top font-mono text-xs uppercase tracking-widest text-muted">
-          <span>Blizad — the growth marketplace</span>
-          {/* v4: first proof, above the fold at every size (the AskBar row sits on the fold at 1440×900) */}
-          <TrustStack className="font-sans normal-case tracking-normal" />
-          {site.statusLine.confirmed && (
-            <span className="inline-flex items-center gap-2">
-              <span className="hero2__dot" aria-hidden />
-              {site.statusLine.value}
-            </span>
-          )}
-        </div>
+        <div className="hero2__copy">
+          <div className="hero2__top">
+            <TrustStack label={TRUST_LINE} />
+            {site.statusLine.confirmed && (
+              <span className="inline-flex items-center gap-2 text-sm text-muted">
+                <span className="hero2__dot" aria-hidden />
+                {site.statusLine.value}
+              </span>
+            )}
+          </div>
 
-        <AisleHeadline ready={ready} />
+          <h1 className="hero2__title font-display font-bold">{site.hero.title}</h1>
+          <p className="hero2__sub font-sans text-fg">{site.hero.sub}</p>
 
-        <p className="hero2__line font-display text-[clamp(1.5rem,3vw,2.75rem)] font-semibold text-muted">{site.tagline}</p>
-
-        <div className="hero2__bottom">
-          <p className="hero2__sub text-[clamp(1rem,1.2vw,1.125rem)] text-muted">
-            One marketplace for everything your business needs to grow online. Hire our team for ads and search,
-            commission a website or app, or use our tools yourself.
-          </p>
-          <div className="hero2__ask">
-            <AskBar id="ask-hero" />
-            <a href="/contact" className="hero2__alt mt-4 inline-block text-sm text-muted underline underline-offset-4 hover:text-fg">
-              Or start a project
+          <div className="hero2__cta">
+            <Link to={primaryCta.to} className="btn btn--primary btn--large" data-cursor="Begin" data-strike>
+              {primaryCta.label}
+            </Link>
+            <a
+              href={whatsappUrl(`Hi ${site.name}, I'd like to talk about a project.`)}
+              className="btn btn--quiet"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track('whatsapp_click', { cta_position: 'hero' })}
+            >
+              <Icon name="whatsapp" size={18} />
+              WhatsApp us
             </a>
           </div>
-          <div className="hero2__badge">
-            <RotatingBadge text="Start a project" href="/contact" />
+
+          <div className="hero2__ask">
+            <p className="mb-2 text-sm text-muted">{site.hero.askLabel}</p>
+            <AskBar id="ask-hero" />
           </div>
+
+          <AisleLinks hover={hover} onHover={setHover} />
         </div>
+
+        <AisleFan aisle={hover} />
       </div>
     </section>
   )

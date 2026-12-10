@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { Seo, breadcrumbLd } from '../components/Seo'
 import { serviceGroups, servicesInGroup } from '../content/services'
-import { PageCta, PageHero, PageSection } from './PageHero'
+import { PageHero, PageSection } from './PageHero'
 
 /** Positions the hover-preview card at the pointer via CSS custom properties — a style-only
  * event handler, never a render-time DOM read, so it stays safe under Node prerendering. */
@@ -19,7 +19,7 @@ export function Component() {
     <>
       <Seo
         title="Services: marketing, SEO, GEO, AEO, development and hosting"
-        description="Every Blizad service in one place: performance marketing, Meta, Google and LinkedIn ads, social, influencer, SEO, GEO and AEO, full-stack development and managed hosting."
+        description="Every BlizAd service in one place: performance marketing, Meta, Google and LinkedIn ads, social, influencer, SEO, GEO and AEO, full-stack development and managed hosting."
         path="/services"
         jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }])]}
       />
@@ -57,7 +57,6 @@ export function Component() {
           </div>
         </PageSection>
       ))}
-      <PageCta title="Not sure where to start? Tell us the goal." />
     </>
   )
 }

@@ -148,11 +148,9 @@ export function HowItWorks() {
 
   const current = PROCESS_STEPS[active]
   return (
-    <section ref={section} className="how container-x section-y" aria-labelledby="how-title">
-      <p className="eyebrow">{PROCESS.eyebrow}</p>
-      {/* avoid-ai-design-ignore: SD5 - brief-mandated accent phrase, owner-approved v10 */}
-      <h2 id="how-title" className="display mt-4">
-        {PROCESS.title} <span className="text-accent-2">{PROCESS.accent}</span>
+    <section ref={section} data-storm="light" className="how container-x section-y" aria-labelledby="how-title">
+      <h2 id="how-title" className="display">
+        {PROCESS.title} {PROCESS.accent}
       </h2>
       <div className="how__body">
         <ol className="how__list" role="list" data-live={desktop || undefined} onPointerLeave={() => setHovered(null)}>

@@ -3,7 +3,6 @@ import { MotionProvider } from './motion/MotionProvider'
 import { Cursor } from './motion/Cursor'
 import { Curtain } from './motion/Curtain'
 import { Atmosphere } from './components/Atmosphere'
-import { Preloader } from './components/Preloader'
 import { Nav } from './components/Nav'
 import { Footer } from './components/Footer'
 import { MarketplaceProvider } from './components/marketplace/store'
@@ -27,7 +26,6 @@ export default function Layout() {
       <Footer />
       <Cursor />
       <Curtain />
-      <Preloader />
       <AskPalette />
       </MarketplaceProvider>
     </MotionProvider>

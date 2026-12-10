@@ -10,7 +10,7 @@
   /* Solid and opaque at every scroll position — content never shows through. */
   background: var(--midnight-raised);
   border: 1px solid var(--midnight-line);
-  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 16px 40px -16px rgba(3, 8, 16, 0.7);
 }
 
 /* v6: a flat, un-blurred dim scrim behind the open mega-menu (KMF-inspired dimmed-menu
@@ -20,7 +20,7 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(5, 5, 6, 0.55);
+  background: rgba(8, 17, 29, 0.6);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s var(--ease-out);
@@ -29,6 +29,18 @@
 .mega-dim[data-open='true'] {
   opacity: 1;
   pointer-events: auto;
+}
+
+/* Brand signature: one gradient hairline under the bar, nothing else is washed with it. */
+.nav::after {
+  content: '';
+  position: absolute;
+  inset-inline: 14%;
+  bottom: -1px;
+  height: 1px;
+  background: var(--grad);
+  opacity: 0.8;
+  pointer-events: none;
 }
 
 .nav__bar {
@@ -47,16 +59,16 @@
 }
 
 .nav__mark {
-  width: 30px;
-  height: 30px;
-  color: var(--electric);
+  width: 38px;
+  height: 38px;
+  color: var(--cyan);
 }
 
 .nav__word {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.5rem;
-  letter-spacing: -0.045em;
+  font-weight: 700;
+  font-size: var(--fs-24);
+  letter-spacing: var(--track-tight);
 }
 
 .nav__primary {
@@ -75,7 +87,7 @@
   border: 0;
   border-radius: var(--r-pill);
   background: none;
-  font-size: 0.975rem;
+  font-size: var(--fs-15_6);
   font-weight: 500;
   color: var(--muted);
   text-decoration: none;
@@ -109,12 +121,17 @@
 
 .nav__burger {
   display: none;
-  width: 48px;
-  height: 48px;
-  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 14px;
   border: 1px solid var(--midnight-line);
-  border-radius: 50%;
+  border-radius: var(--r-pill);
   background: var(--midnight-line);
+  font-size: var(--step-small);
+  font-weight: 600;
 }
 
 /* Mega-menu: the one glass surface — it genuinely layers over scrolling content
@@ -125,7 +142,7 @@
   right: 0;
   top: 100%;
   border-bottom: 1px solid var(--midnight-line);
-  background: rgba(10, 10, 12, 0.94);
+  background: rgba(11, 22, 38, 0.94);
   /* avoid-ai-design-ignore: K3 */
   backdrop-filter: blur(8px) saturate(140%);
   animation: mega-in 0.35s var(--ease-out);
@@ -155,9 +172,9 @@
 .mega__title {
   margin-bottom: var(--s2);
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: var(--fs-20);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-tight);
 }
 
 .mega__group ul {
@@ -238,9 +255,9 @@
   min-height: 56px;
   border-bottom: 1px solid var(--midnight-line);
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--fs-24);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-tight);
   text-decoration: none;
   list-style: none;
   cursor: pointer;
@@ -279,11 +296,12 @@ html.sheet-open {
     display: none;
   }
   .nav__burger {
-    display: grid;
+    display: inline-flex;
   }
   /* WhatsApp stays reachable as an icon; its label stays for screen readers. */
   .nav__whatsapp {
     width: 48px;
+    min-width: 44px;
     padding: 0;
   }
   .nav__whatsapp span {
@@ -304,7 +322,7 @@ html.sheet-open {
     gap: 2px;
   }
   .nav__word {
-    font-size: 1.3rem;
+    font-size: var(--fs-20_8);
   }
   .nav__mark {
     width: 26px;
@@ -312,7 +330,7 @@ html.sheet-open {
   }
   .nav__cta {
     padding-inline: 12px;
-    font-size: 0.875rem;
+    font-size: var(--fs-14);
   }
   /* Brand + WhatsApp + CTA + hamburger together were crowding a ~360px bar enough
      to squeeze the hamburger against the pill's edge. WhatsApp must stay visible
@@ -320,11 +338,15 @@ html.sheet-open {
      low-friction conversion channel, not optional chrome), so every element in
      the row is tightened instead of removing one. */
   .nav__whatsapp {
-    width: 40px;
+    width: 44px;
   }
   .nav__burger {
-    width: 40px;
-    height: 40px;
+    min-width: 44px;
+    height: 44px;
+    padding-inline: 10px;
+  }
+  .nav__burger-label {
+    display: none;
   }
 }
 
@@ -347,41 +369,13 @@ html.sheet-open {
   background: var(--accent);
 }
 .mega .mega__dot--tools {
-  background: var(--spark);
+  background: var(--cyan);
 }
 .mega .mega__outcome {
   display: block;
   font-size: var(--step-micro);
   color: var(--fg-subtle);
   line-height: 1.4;
-}
-.nav__actions .nav__ask {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--step-small);
-  cursor: pointer;
-}
-.nav__actions .nav__ask:hover {
-  color: var(--white);
-  border-color: var(--accent-2);
-}
-.nav__actions .nav__ask kbd {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--fg-subtle);
-}
-@media (min-width: 1081px) {
-  .nav__actions .nav__ask {
-    display: inline-flex;
-  }
 }
 .sheet .sheet__link {
   background: none;

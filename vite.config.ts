@@ -31,6 +31,6 @@ export default defineConfig({
   ssgOptions: {
     dirStyle: 'nested',
     formatting: 'none',
-    script: 'async',
+    script: 'defer',
   },
 })

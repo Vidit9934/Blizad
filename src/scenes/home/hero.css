@@ -1,9 +1,10 @@
 .hero2 {
   overflow-x: clip;
   padding-inline: var(--gutter);
+  padding-top: calc(var(--nav-offset) + 24px);
   padding-bottom: clamp(32px, 5vw, 64px);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
 }
 .hero2__inner {
   position: relative;
@@ -11,21 +12,25 @@
   width: 100%;
   max-width: 1600px;
   margin-inline: auto;
+}
+.hero2__copy {
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 2.4vw, 32px);
+  align-items: flex-start;
+  gap: clamp(16px, 2vw, 24px);
+  max-width: 40rem;
 }
 .hero2__top {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 .hero2__dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--spark);
+  background: var(--cyan);
   animation: hero2-pulse 2s ease-in-out infinite;
 }
 @keyframes hero2-pulse {
@@ -33,52 +38,53 @@
     opacity: 0.35;
   }
 }
-.hero2__line {
-  margin-top: -0.25em;
-}
-.hero2__bottom {
-  display: grid;
-  gap: 24px;
-  align-items: end;
-  grid-template-columns: 1fr;
+.hero2__title {
+  margin: 0;
+  font-size: var(--fs-44-88);
+  font-stretch: var(--display-stretch);
+  line-height: 0.98;
+  letter-spacing: 0;
+  text-wrap: balance;
 }
 .hero2__sub {
-  max-width: 40ch;
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--fs-18-24);
+  font-weight: 475;
+  line-height: 1.35;
 }
-.hero2__badge {
+.hero2__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.hero2__ask {
+  width: 100%;
+  max-width: 34rem;
+}
+/* Fan: right column, decorative, only where it fits beside the copy */
+.hero2__fan {
   display: none;
+  pointer-events: none;
 }
-@media (min-width: 768px) {
-  .hero2__badge {
+@media (min-width: 1180px) {
+  .hero2__fan {
     display: block;
-    justify-self: end;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(600px, calc(100% - 40rem - 32px));
+    z-index: 2;
   }
-  .hero2__bottom {
-    grid-template-columns: 1fr auto;
+  .hero2__fan-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
   }
-  .hero2__sub,
-  .hero2__ask {
-    grid-column: 1;
-  }
-  .hero2__badge {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-}
-@media (min-width: 1024px) {
-  .hero2__bottom {
-    grid-template-columns: 5fr 6fr 1fr;
-  }
-  .hero2__sub {
-    grid-column: 1;
-  }
-  .hero2__ask {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .hero2__badge {
-    grid-column: 3;
-    grid-row: 1;
+  .hero2__card {
+    flex: 1 1 0;
+    min-width: 0;
   }
 }
 
@@ -125,7 +131,7 @@
 /* avoid-ai-design-ignore: C6 - I-7 electric fill is a brief-mandated hover on the aisle words only */
 .electric:hover,
 .electric:focus-visible {
-  background: linear-gradient(100deg, var(--fg) 0 38%, var(--spark) 50%, var(--fg) 62% 100%);
+  background: linear-gradient(100deg, var(--fg) 0 38%, var(--cyan) 50%, var(--fg) 62% 100%);
   background-size: 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;

@@ -16,11 +16,11 @@ export function OfferingCover({ o, eager = false, className }: { o: Offering; ea
           height={400}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
-          className="size-full object-cover transition-[scale] duration-700 ease-out-expo group-hover:scale-[1.04]"
+          className="size-full object-cover transition-[scale] duration-700 ease-out-expo group-hover:scale-[1.02]"
         />
       ) : (
         <div
-          className="size-full opacity-70 transition-[scale] duration-700 ease-out-expo group-hover:scale-[1.06]"
+          className="size-full opacity-70 transition-[scale] duration-700 ease-out-expo group-hover:scale-[1.02]"
           style={{ background: `radial-gradient(120% 90% at 20% 0%, color-mix(in oklab, ${AISLES[o.aisle].hex} 55%, transparent) 0%, transparent 62%)` }}
         />
       )}

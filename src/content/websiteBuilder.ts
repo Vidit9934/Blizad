@@ -5,7 +5,7 @@ export const builderCopy = {
   line: 'Tell us about your business in a few lines. Your one-page site appears here.',
   seoTitle: 'Website Builder: describe your business and see a live site',
   seoDescription:
-    'Describe your business in a few lines and the Blizad website builder drafts a one-page site you can preview right here.',
+    'Describe your business in a few lines and the BlizAd website builder drafts a one-page site you can preview right here.',
   label: 'What does your business do?',
   hint: 'Who you serve, where, and the feel you want.',
   placeholder: 'Example: a boutique wedding photographer in Chennai, warm and cinematic',
@@ -30,8 +30,8 @@ export const builderCopy = {
   lookCheck: 'Quick check before a new look',
   retry: 'Try again',
   ctaTitle: 'Want this built properly?',
-  ctaLine: 'A Blizad designer and developer can take it from here.',
-  ctaButton: 'Talk to Blizad',
+  ctaLine: 'A BlizAd designer and developer can take it from here.',
+  ctaButton: 'Talk to BlizAd',
   slowNote: 'Still building. This is taking longer than usual.',
   noIframe: 'If the preview does not load, open it on its own page.',
 } as const

@@ -1,50 +1,119 @@
 /* Design contract tokens — see DESIGN.md. Do not add one-off values elsewhere. */
 :root {
-  /* Brand palette — v5 visual makeover (2026-10-29): near-black ground replaces the navy-tinted
-     midnight per owner's explicit direction; Electric Blue/Cyan accent is unchanged. See DESIGN.md. */
-  --midnight: #07070a;
-  --midnight-deep: #050508;
-  --midnight-raised: #101015;
-  --midnight-line: #24242d;
-  --ice: #f3f8fc;
+  /* Brand palette — audit pass (2026-12-09): Night Navy ground, Bolt Blue→Cyan signature, no lime.
+     Supersedes the v5/v10 near-black + Blitz Blue values. See DESIGN.md. */
+  --midnight: #0b1626; /* Night Navy, page ground */
+  --midnight-deep: #08111d;
+  --midnight-raised: #11223a; /* card surfaces */
+  --midnight-line: #1e3553; /* borders */
+  --paper: #f4f8fc; /* light bands */
+  --ice: var(--paper);
   --white: #ffffff;
-  --electric: #2b4bff; /* v10 Blitz Blue */
-  /* Button fill: #087CFA under white 16px text is 3.98:1 (fails AA); this deeper step is 4.81:1. */
-  --electric-fill: #2b4bff; /* white on Blitz Blue = 5.9:1 */
-  --electric-press: #2240e0;
-  --cyan: #7b93ff; /* v10: Blitz Blue tint — light/atmosphere and text on dark (7.1:1) */
-  --spark: #e8ff47; /* v10: lightning yellow — Tools aisle, live dots, emphasis. Small doses. */
+  --navy: #0b2552; /* headings on light */
+  --electric: #0a7cff; /* Bolt Blue (4.6:1 on navy; 3.9:1 on white: large text and shapes only) */
+  /* Fill under dark ink #04121F. White on this blue is under 4.5:1, so buttons use dark ink. */
+  --electric-fill: #0a7cff;
+  --electric-press: #0062d6; /* pressed / link-on-light (5.6:1 on white) */
+  --bolt-text: #3d95ff; /* Bolt Blue lightened for text under 18px (5.28:1 on raised, 6.0:1 on ground) */
+  --cyan: #00d9ff; /* accent on dark: the lightning */
+  --snow: #eaf4ff; /* flakes and frost, light only, never text */
+  --flash: #cfefff; /* sheet-lightning tint, opacity <= .16 (strike.ts FLASH_PEAK) */
+  --storm-cloud: #3c6eaa; /* the drifting backdrop light */
+  --strike-ms: 420ms; /* one strike's length, mirrors STRIKE_MS in strike.ts */
+  --strike-min-gap: 8s; /* hard photosensitivity cap, mirrors MIN_GAP_MS, never lower */
+  --wind-angle: 20deg; /* mirrors WIND_ANGLE in weather.ts */
+  --ink-on-brand: #04121f;
+  --grad: linear-gradient(90deg, #0a7cff, #00d9ff); /* the brand signature */
 
   /* Roles */
   --ground: var(--midnight);
   --ink: var(--white);
-  --ink-dark: var(--midnight);
-  --muted: #9a9aa5;
-  --muted-dark: #3d4f66;
+  --ink-dark: var(--navy);
+  --muted: #93a6bf;
+  --muted-dark: #4a5b72; /* light bands only */
   --signal: var(--electric);
   --light: var(--cyan);
-  --focus: #7b93ff;
+  --focus: var(--cyan);
 
   /* Type — v6: one KMF-style grotesque for display AND body (owner-approved 2026-10-30,
      inspired directly by kmf-tau.vercel.app, which uses this same family). Supersedes
      v5's Plus Jakarta Sans + Inter pairing. See DESIGN.md. */
-  --font-display: 'Clash Display', 'General Sans', system-ui, sans-serif;
-  --font-body: 'General Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Hubot Sans', 'Hubot Sans Fallback', system-ui, sans-serif;
+  --font-body: 'Mona Sans', 'Mona Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Real measured values/status/timestamps only — never headlines or decoration. See DESIGN.md Typography. */
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   /* Weight for hero/chapter display headlines — heavier and tighter than body-display text. */
-  --weight-display-heavy: 800;
+  --weight-display-heavy: 850; /* condensed cut needs the extra weight; Hubot is a 200-900 variable face, no faux bold */
+  --display-stretch: 80%; /* Hubot Sans width axis for headlines; body stays at 100% */
 
   /* Cinematic register — v6 cuts every ceiling further (owner: text read too large). See DESIGN.md. */
-  --step-hero: clamp(2rem, 3.6vw, 3.25rem);
-  --step-display: clamp(1.5rem, 2.4vw, 2.25rem);
-  --step-title: clamp(1.25rem, 1.6vw, 1.5rem);
-  --step-lead: clamp(1rem, 1.1vw, 1.125rem);
-  --step-body: 1rem;
-  --step-small: 0.875rem;
-  --step-micro: 0.75rem;
+  --step-hero: clamp(2.75rem, 1.4rem + 4.8vw, 5.5rem); /* 44 → 88, the only fluid step; the condensed face sets ~15% narrower */
+  --step-display: 2.375rem; /* 38 */
+  --step-title: 1.5rem; /* 24 */
+  --step-lead: 1.125rem; /* 18 */
+  --step-body: 1rem; /* 16 */
+  --step-small: 0.875rem; /* 14 */
+  --step-micro: 0.75rem; /* 12 */
   /* Quiet "statement" register (ex-editorial) — large-but-light display weight carries the same hush the serif used to. */
-  --step-editorial: clamp(1.75rem, 3.4vw, 3rem);
+  --step-editorial: 3rem; /* 48 */
+
+  /* Type sizes are exact: these are the original (pre-v13-type) values, so the look never drifted. Component CSS uses these
+     tokens or a --step-*, never a raw size or negative tracking. The MD role scale (TYPE-AND-ROSTER-UPDATE.md section 3) was shelved. */
+  /* Exact original sizes (pre-Phase-1 values). One token per distinct value; named by min-max px. */
+  --fs-11: 0.6875rem;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-15_6: 0.975rem;
+  --fs-15: 0.9375rem;
+  --fs-16-20: clamp(1rem, 1.6vw, 1.25rem);
+  --fs-17: 1.0625rem;
+  --fs-18_4-24: clamp(1.15rem, 1.8vw, 1.5rem);
+  --fs-18-22: clamp(1.125rem, 1.6vw, 1.375rem);
+  --fs-18-24: clamp(1.125rem, 0.8rem + 0.9vw, 1.5rem);
+  --fs-18: 1.125rem;
+  --fs-20-24: clamp(1.25rem, 1.8vw, 1.5rem);
+  --fs-20: 1.25rem;
+  --fs-20_8: 1.3rem;
+  --fs-20-28: clamp(1.25rem, 2.2vw, 1.75rem);
+  --fs-20-25_6: clamp(1.25rem, 1.8vw, 1.6rem);
+  --fs-22_4-32: clamp(1.4rem, 2.4vw, 2rem);
+  --fs-22_4-30: clamp(1.4rem, 2.2vw, 1.875rem);
+  --fs-24: 1.5rem;
+  --fs-24-40: clamp(1.5rem, 3vw, 2.5rem);
+  --fs-24-32: clamp(1.5rem, 2.6vw, 2rem);
+  --fs-24-36: clamp(1.5rem, 2.6vw, 2.25rem);
+  --fs-24-30: clamp(1.5rem, 2.2vw, 1.875rem);
+  --fs-24-32-b: clamp(1.5rem, 2.2vw, 2rem);
+  --fs-24-36-b: clamp(1.5rem, 2.4vw, 2.25rem);
+  --fs-28: 1.75rem;
+  --fs-28-44: clamp(1.75rem, 3.6vw, 2.75rem);
+  --fs-28-40: clamp(1.75rem, 3vw, 2.5rem);
+  --fs-28-44-b: clamp(1.75rem, 3.2vw, 2.75rem);
+  --fs-28-44-c: clamp(1.75rem, 3vw, 2.75rem);
+  --fs-28-56: clamp(1.75rem, 3.6vw, 3.5rem);
+  --fs-28-56-b: clamp(1.75rem, 4vw, 3.5rem);
+  --fs-30_4-64: clamp(1.9rem, 4.2vw, 4rem);
+  --fs-32-56: clamp(2rem, 4vw, 3.5rem);
+  --fs-32-72: clamp(2rem, 6vw, 4.5rem);
+  --fs-32-64: clamp(2rem, 5vw, 4rem);
+  --fs-36-64: clamp(2.25rem, 4.4vw, 4rem);
+  --fs-36-60: clamp(2.25rem, 5.5vw, 3.75rem);
+  --fs-36-56: clamp(2.25rem, 5vw, 3.5rem);
+  --fs-40-72: clamp(2.5rem, 5vw, 4.5rem);
+  --fs-40-96: clamp(2.5rem, 6vw, 6rem);
+  --fs-41_6-88: clamp(2.6rem, 5.4vw, 5.5rem);
+  --fs-44-88: clamp(2.75rem, 0.9rem + 5vw, 5.5rem);
+  --fs-48-136: clamp(3rem, 9vw, 8.5rem);
+  --fs-48-120: clamp(3rem, 9vw, 7.5rem);
+  --fs-48-112: clamp(3rem, 8vw, 7rem);
+  --fs-56-112: clamp(3.5rem, 9vw, 7rem);
+  --fs-64-144: clamp(4rem, 12vw, 9rem);
+  --fs-64-240: clamp(4rem, 15vw, 15rem);
+  --fs-80-352: clamp(5rem, 24vw, 22rem);
+  --track-snug: -0.01em;
+  --track-tight: -0.02em;
+  --track-tighter: -0.025em;
 
   /* Space (8px scale) */
   --s1: 8px;
@@ -55,7 +124,7 @@
   --s6: 64px;
   --s7: 96px;
   --s8: 128px;
-  --section: clamp(72px, 12vw, 160px);
+  --section: clamp(64px, 8vw, 96px); /* one standard section gap */
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1320px;
   --nav-h: 72px;
@@ -76,19 +145,19 @@
 
   /* v10 marketplace system (prompt §4.2) — Tailwind utilities read these via src/styles/tailwind.css */
   --bg: var(--midnight);
-  --bg-elev: #101015;
-  --bg-elev-2: #17171e;
-  --fg: #f5f5f7;
-  --fg-muted: #9a9aa5;
-  --fg-subtle: #7e7e8a;
-  --accent: #2b4bff;
-  --accent-fg: #ffffff;
-  --accent-2: #7b93ff;
-  --line: rgba(245, 245, 247, 0.1);
-  --line-strong: rgba(245, 245, 247, 0.22);
+  --bg-elev: var(--midnight-raised);
+  --bg-elev-2: #16294a;
+  --fg: #f4f8fc;
+  --fg-muted: var(--muted);
+  --fg-subtle: #8296b0;
+  --accent: var(--electric);
+  --accent-fg: var(--ink-on-brand);
+  --accent-2: var(--cyan);
+  --line: rgba(244, 248, 252, 0.1);
+  --line-strong: rgba(244, 248, 252, 0.22);
   --ff-display: var(--font-display);
   --ff-body: var(--font-body);
   --ff-mono: var(--font-mono);
-  --section-y: clamp(96px, 12vw, 184px);
+  --section-y: clamp(64px, 8vw, 96px);
 }
-[data-surface="accent"] { --em-color: var(--spark); }
+[data-surface="accent"] { --em-color: var(--cyan); }

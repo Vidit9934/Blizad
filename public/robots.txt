@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /404
 
-Sitemap: https://blizad.in/sitemap.xml
+Sitemap: https://www.blizad.com/sitemap.xml

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import type { Aisle } from '@/content/offerings'
+import { strike } from '@/components/immersive/strike'
 
 interface Ctx {
   aisle: Aisle | 'all'
@@ -31,6 +32,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     scrollToShelf()
   }, [])
   const ask = useCallback((q: string) => {
+    // The question went into the storm; one bolt answers (capped by strike.ts, never awaited, never sent anywhere).
+    strike('ask')
     setAisle('all')
     setQuery(q.trim())
     setPaletteOpen(false)

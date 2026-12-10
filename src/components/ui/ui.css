@@ -1,70 +1,3 @@
-/* Marquee */
-.marquee {
-  overflow: hidden;
-  width: 100%;
-}
-.marquee__track {
-  display: flex;
-  width: max-content;
-  animation: marquee-x var(--marquee-s, 50s) linear infinite;
-}
-.marquee__track--rev {
-  animation-direction: reverse;
-}
-/* No :hover animation-duration change: it rescales progress (currentTime / duration) and the track
-   teleports. Hover slow-down goes through playbackRate in src/lib/useMarqueeHover.ts instead. */
-.marquee__set {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-}
-@keyframes marquee-x {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-/* Rotating badge */
-.rbadge {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  color: var(--spark);
-  text-decoration: none;
-}
-.rbadge__ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  animation: rbadge-spin 18s linear infinite;
-}
-.rbadge__text {
-  fill: currentColor;
-  font-family: var(--ff-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-}
-.rbadge:hover .rbadge__ring {
-  animation-duration: 6s;
-}
-@keyframes rbadge-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee__track,
-  .rbadge__ring {
-    animation: none;
-  }
-}
-
-/* BoltFallback */
 .bolt-fallback {
   transition: opacity 0.7s;
 }
@@ -72,7 +5,8 @@
   position: absolute;
   inset: 5%;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in oklab, var(--spark) 30%, transparent), transparent 65%);
+  background: radial-gradient(circle, color-mix(in oklab, var(--cyan) 30%, transparent), transparent 65%);
+  opacity: 0.55; /* a strike lifts it to 1 (BoltFallback.tsx) */
 }
 html[data-webgl="on"] .bolt-fallback {
   opacity: 0;

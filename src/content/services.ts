@@ -51,7 +51,7 @@ export const services: Service[] = [
     name: 'Performance marketing',
     title: 'Performance marketing',
     line: 'Google, Meta and LinkedIn campaigns run as one budget, judged by qualified leads.',
-    metaDescription: 'Performance marketing from Blizad, Raipur: Google, Meta and LinkedIn campaigns planned as one budget and measured by qualified leads and revenue.',
+    metaDescription: 'Performance marketing from BlizAd, Raipur: Google, Meta and LinkedIn campaigns planned as one budget and measured by qualified leads and revenue.',
     solves: [
       'Ad spend that produces clicks and form fills but few customers.',
       'Channels run by different people with no shared view of what works.',
@@ -79,7 +79,7 @@ export const services: Service[] = [
     name: 'Meta Ads & lead generation',
     title: 'Meta Ads and lead generation',
     line: 'Instagram and Facebook campaigns built for lead quality, not lead count.',
-    metaDescription: 'Meta Ads lead generation by Blizad: Instagram and Facebook campaigns with instant forms or landing pages, CRM routing and lead-quality tracking.',
+    metaDescription: 'Meta Ads lead generation by BlizAd: Instagram and Facebook campaigns with instant forms or landing pages, CRM routing and lead-quality tracking.',
     solves: [
       'Cheap leads that never pick up the phone.',
       'Instant-form leads stuck in a spreadsheet nobody checks.',
@@ -107,7 +107,7 @@ export const services: Service[] = [
     name: 'Google Ads',
     title: 'Google Ads management',
     line: 'Search, Performance Max and YouTube campaigns mapped to real buying intent.',
-    metaDescription: 'Google Ads management by Blizad: intent-mapped search campaigns, Performance Max and YouTube, with GA4 conversions and weekly query reviews.',
+    metaDescription: 'Google Ads management by BlizAd: intent-mapped search campaigns, Performance Max and YouTube, with GA4 conversions and weekly query reviews.',
     solves: [
       'Budget spent on searches that will never buy.',
       'Broad campaigns with no negative keywords or query reviews.',
@@ -135,7 +135,7 @@ export const services: Service[] = [
     name: 'LinkedIn advertising',
     title: 'LinkedIn advertising',
     line: 'Reach decision makers by company, role and seniority, then follow up properly.',
-    metaDescription: 'LinkedIn Ads for B2B by Blizad: audience by company and title, lead-gen forms, offer testing, Insight Tag tracking and CRM follow-up.',
+    metaDescription: 'LinkedIn Ads for B2B by BlizAd: audience by company and title, lead-gen forms, offer testing, Insight Tag tracking and CRM follow-up.',
     solves: [
       'High-value B2B deals that search and social ads cannot reach.',
       'Expensive LinkedIn clicks with no follow-up process.',
@@ -163,7 +163,7 @@ export const services: Service[] = [
     name: 'Social media marketing',
     title: 'Social media marketing',
     line: 'A consistent, recognisable presence, planned monthly and measured by what it drives.',
-    metaDescription: 'Social media management by Blizad: strategy, content calendars, creative, publishing, community workflows and reporting across Instagram, LinkedIn and more.',
+    metaDescription: 'Social media management by BlizAd: strategy, content calendars, creative, publishing, community workflows and reporting across Instagram, LinkedIn and more.',
     solves: [
       'Posting when someone remembers, with no plan behind it.',
       'A feed that looks different every week.',
@@ -191,7 +191,7 @@ export const services: Service[] = [
     name: 'Influencer marketing',
     title: 'Influencer marketing',
     line: 'Creators chosen for audience fit, briefed clearly and held to delivery.',
-    metaDescription: 'Influencer marketing by Blizad: creator discovery and vetting, briefs, negotiation, approvals, usage rights, delivery tracking and disclosure compliance.',
+    metaDescription: 'Influencer marketing by BlizAd: creator discovery and vetting, briefs, negotiation, approvals, usage rights, delivery tracking and disclosure compliance.',
     solves: [
       'Creators picked by follower count, not by audience fit.',
       'Vague briefs, missed deadlines and unclear usage rights.',
@@ -219,7 +219,7 @@ export const services: Service[] = [
     name: 'Google Business Profile',
     title: 'Google Business Profile optimisation',
     line: 'Show up in the map pack when people nearby search for what you do.',
-    metaDescription: 'Google Business Profile optimisation by Blizad: categories, services, photos, posts, reviews process and insights for local businesses in Raipur and beyond.',
+    metaDescription: 'Google Business Profile optimisation by BlizAd: categories, services, photos, posts, reviews process and insights for local businesses in Raipur and beyond.',
     solves: [
       'Competitors appear on the map and you do not.',
       'Wrong hours, old photos and unanswered reviews.',
@@ -247,7 +247,7 @@ export const services: Service[] = [
     name: 'SEO, GEO & AEO',
     title: 'SEO, GEO and AEO',
     line: 'Be the result on Google, the source AI assistants cite, and the spoken answer.',
-    metaDescription: 'SEO, GEO and AEO services by Blizad: technical SEO, content, schema and local search, plus generative and answer engine optimisation for AI and voice search.',
+    metaDescription: 'SEO, GEO and AEO services by BlizAd: technical SEO, content, schema and local search, plus generative and answer engine optimisation for AI and voice search.',
     solves: [
       'Your site does not rank for the searches your buyers make.',
       'ChatGPT, Gemini and Google AI Overviews describe your competitors, not you.',
@@ -277,7 +277,7 @@ export const services: Service[] = [
     name: 'Full-stack development',
     title: 'Full-stack web development',
     line: 'From marketing sites to marketplaces and platforms, engineered to production standard.',
-    metaDescription: 'Full-stack web development by Blizad: fast marketing sites, web apps, e-commerce marketplaces and platforms with payments, auth and AI features.',
+    metaDescription: 'Full-stack web development by BlizAd: fast marketing sites, web apps, e-commerce marketplaces and platforms with payments, auth and AI features.',
     solves: [
       'A slow, template site that looks like everyone else’s.',
       'A product idea that needs real engineering: accounts, payments, dashboards.',
@@ -312,7 +312,7 @@ export const services: Service[] = [
     name: 'Website management & optimisation',
     title: 'Website management and optimisation',
     line: 'Keep your site fast, accurate and converting, month after month.',
-    metaDescription: 'Website management and optimisation by Blizad: speed, accessibility, UX and conversion improvements, content updates, landing pages and analytics QA.',
+    metaDescription: 'Website management and optimisation by BlizAd: speed, accessibility, UX and conversion improvements, content updates, landing pages and analytics QA.',
     solves: [
       'A site that was fast at launch and slow now.',
       'Content updates that wait weeks for a developer.',
@@ -340,7 +340,7 @@ export const services: Service[] = [
     name: 'Hosting & care',
     title: 'Managed hosting and care',
     line: 'Fast, secure hosting with monitoring and backups, run by the people who built it.',
-    metaDescription: 'Managed hosting by Blizad: global CDN, SSL, domains, uptime monitoring, backups, security updates and deployments for websites and web apps.',
+    metaDescription: 'Managed hosting by BlizAd: global CDN, SSL, domains, uptime monitoring, backups, security updates and deployments for websites and web apps.',
     solves: [
       'Cheap shared hosting that slows down when traffic arrives.',
       'Expired domains and SSL certificates discovered by customers.',

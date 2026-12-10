@@ -19,7 +19,7 @@
 .builder h3 {
   font-size: var(--step-title);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-tight);
   line-height: 1.15;
 }
 
@@ -84,8 +84,8 @@
 }
 
 .builder-example:hover {
-  border-color: var(--spark);
-  color: var(--spark);
+  border-color: var(--cyan);
+  color: var(--cyan);
 }
 
 .builder-example:focus-visible {
@@ -153,13 +153,13 @@
 }
 
 .builder-stage[data-status='done'] .builder-stage__dot {
-  background: var(--spark);
-  border-color: var(--spark);
+  background: var(--cyan);
+  border-color: var(--cyan);
 }
 
 .builder-stage[data-status='active'] .builder-stage__dot {
-  background: var(--spark);
-  border-color: var(--spark);
+  background: var(--cyan);
+  border-color: var(--cyan);
   animation: builder-pulse 1.6s ease-in-out infinite;
 }
 
@@ -183,7 +183,7 @@
 .builder-bar__fill {
   display: block;
   height: 100%;
-  background: var(--spark);
+  background: var(--cyan);
   transform-origin: left center;
   transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }

@@ -59,7 +59,7 @@
   background: var(--midnight-raised);
   border: 1px solid var(--midnight-line);
   font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-size: var(--fs-14);
   line-height: 1.7;
   white-space: pre-wrap;
   color: var(--muted);

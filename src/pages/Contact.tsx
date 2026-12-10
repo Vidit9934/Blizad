@@ -42,8 +42,8 @@ export function Component() {
   return (
     <>
       <Seo
-        title="Contact Blizad: start a project or request a growth audit"
-        description="Tell Blizad where you want to grow. Start a project or request a digital growth audit; we reply within one working day. Raipur, India."
+        title="Contact BlizAd: start a project or request a growth audit"
+        description="Tell BlizAd where you want to grow. Start a project or request a digital growth audit; we reply within one working day. Raipur, India."
         path="/contact"
         jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])]}
       />
@@ -86,13 +86,15 @@ export function Component() {
                   <PlaceholderTag confirmed={site.email.confirmed} />
                 </dd>
               </div>
-              <div>
-                <dt>Phone and WhatsApp</dt>
-                <dd>
-                  {site.phoneDisplay.value}
-                  <PlaceholderTag confirmed={site.phoneDisplay.confirmed} />
-                </dd>
-              </div>
+              {(site.phoneDisplay.confirmed || import.meta.env.DEV) && (
+                <div>
+                  <dt>Phone and WhatsApp</dt>
+                  <dd>
+                    {site.phoneDisplay.value}
+                    <PlaceholderTag confirmed={site.phoneDisplay.confirmed} />
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt>Based in</dt>
                 <dd>

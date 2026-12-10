@@ -1,0 +1,53 @@
+/* Touch targets (WCAG 2.5.8 / audit 8.1). Unlayered on purpose: it must beat Tailwind utilities like `py-2.5`.
+   Inline links inside running text are exempt; standalone controls get 44px. */
+:where(button, [role='button'], [role='tab'], summary, a.btn, .chip, .text-link) {
+  min-height: 44px;
+}
+:where(button[aria-label], .nav__whatsapp) {
+  min-width: 44px;
+}
+/* Standalone text links (not inside running text) reach 24px by padding; 44px on touch. */
+.text-cta {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  padding-block: 4px;
+}
+@media (pointer: coarse) {
+  .text-cta {
+    min-block-size: 44px;
+  }
+}
+.footer2__cols a,
+.footer2__legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.footer2__cols ul {
+  gap: 0;
+}
+.link-inline {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 12px;
+}
+.checkbox {
+  align-items: center;
+  min-height: 44px;
+}
+.checkbox input,
+input[type='checkbox'] {
+  width: 24px;
+  height: 24px;
+}
+/* Form controls keep the body face (the mono face is for eyebrow labels only). */
+input,
+select,
+textarea {
+  font-family: var(--font-body);
+}
+input::placeholder,
+textarea::placeholder {
+  font-family: var(--font-body);
+}

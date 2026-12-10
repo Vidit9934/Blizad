@@ -1,20 +1,23 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { site } from '@/content/site'
 import './market.css'
 
-const TEXT: { w: string; em?: boolean }[] = (
-  "Most businesses juggle an ad agency, a dev shop, a hosting company and five tools that don't talk to each other. Every handover leaks money. Blizad puts *marketing*, *tech* and *tools* behind one counter: one plan, one team, one bill, so every move compounds into *momentum*."
-)
-  .split(' ')
-  .map((raw) => {
-    const em = /\*/.test(raw)
-    return { w: raw.replace(/\*/g, ''), em }
+/** Words of the problem line; every word inside *...* is cyan (the page's one accent after the hero). */
+const TEXT: { w: string; em?: boolean }[] = (() => {
+  let em = false
+  return site.problem.split(' ').map((raw) => {
+    if (raw.startsWith('*')) em = true
+    const word = { w: raw.replace(/\*/g, ''), em }
+    if (raw.endsWith('*')) em = false
+    return word
   })
+})()
 
 function Word({ w, em, p, range }: { w: string; em?: boolean; p: MotionValue<number>; range: [number, number] }) {
-  const opacity = useTransform(p, range, [0.18, 1])
+  const opacity = useTransform(p, range, [0.6, 1])
   return (
-    <motion.span style={{ opacity }} className={em ? 'text-spark' : undefined}>
+    <motion.span style={{ opacity }} className={em ? 'text-cyan' : undefined}>
       {w}{' '}
     </motion.span>
   )
@@ -25,11 +28,10 @@ export function Manifesto() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.6'] })
   return (
-    <section ref={ref} data-surface="accent" data-tint="#2B4BFF" data-3d="manifesto" className="manifesto container-x" aria-labelledby="manifesto-title">
+    <section ref={ref} data-surface="accent" data-tint="#0B2552" data-3d="manifesto" data-storm="heavy" className="manifesto container-x" aria-labelledby="manifesto-title">
       <div className="manifesto__text">
-        <p className="eyebrow manifesto__eyebrow">06 — Why one counter</p>
         <h2 id="manifesto-title" className="sr-only">
-          Why one counter
+          The problem BlizAd solves
         </h2>
         <p className="manifesto__body">
           {TEXT.map((t, i) => (

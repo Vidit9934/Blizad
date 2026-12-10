@@ -3,11 +3,12 @@ import { RevealCard, useRevealCard } from './RevealCard'
 import './proof.css'
 
 /**
- * v5 roll call: the client index as one flowing sentence of names, each followed by its round
- * avatar where a comma would go. Hover or focus a name: it fills Blitz Blue to white (background-clip
- * sweep, paint only), the others dim, and the 4:5 reveal card follows the cursor.
- * Still a list of 12 for screen readers (<ul role="list"> with inline items).
- * Touch / reduced motion: no floating card, names wrap at 1.75rem (proof.css).
+ * Client index: a ruled two-column list, one row per client with the same parts in the same place
+ * (number, avatar, name, arrow), so the eye scans down a column instead of hunting along a ragged line.
+ * The whole row is the link when the client has an href. Hover or focus a row: the name fills Blitz Blue to
+ * white (background-clip sweep, paint only), the avatar goes from greyscale to colour and the 4:5 reveal card
+ * follows the cursor. Still a list of 12 for screen readers (<ul role="list">).
+ * Under 900px it is one column, under 560px two compact tiles per row (proof.css).
  */
 export function ClientRoster() {
   const card = useRevealCard()
@@ -15,28 +16,34 @@ export function ClientRoster() {
 
   return (
     <div ref={card.box} className="relative" onPointerMove={card.onMove} onPointerLeave={card.onLeave}>
-      {/* avoid-ai-design-ignore: SD4 - v4 brief: giant uppercase brand index (negative tracking) */}
-      <ul role="list" className="rollcall" data-reveal="lines" data-active={card.active !== null || undefined}>
+      <ul role="list" className="rollcall" data-reveal="lines">
         {CLIENTS.map((cl, i) => {
-          const name = cl.href ? (
-            <a
-              href={cl.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor="View"
-              className="rollcall__name"
-              onFocus={(e) => card.focusAt(i, e.currentTarget)}
-              onBlur={() => card.setActive(null)}
-            >
-              {cl.name}
-            </a>
-          ) : (
-            <span className="rollcall__name">{cl.name}</span>
+          const parts = (
+            <>
+              <img src={cl.logo} alt="" width={44} height={44} loading="lazy" decoding="async" className="rollcall__avatar" />
+              <span className="rollcall__name">{cl.name}</span>
+              <span className="rollcall__go" aria-hidden>
+                {cl.href ? '↗' : ''}
+              </span>
+            </>
           )
           return (
             <li key={cl.id} className="rollcall__item" data-on={card.active === i || undefined} onPointerEnter={() => card.setActive(i)}>
-              {name}
-              <img src={cl.logo} alt="" width={64} height={64} loading="lazy" decoding="async" className="rollcall__avatar" />
+              {cl.href ? (
+                <a
+                  href={cl.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="View"
+                  className="rollcall__row"
+                  onFocus={(e) => card.focusAt(i, e.currentTarget)}
+                  onBlur={() => card.setActive(null)}
+                >
+                  {parts}
+                </a>
+              ) : (
+                <span className="rollcall__row">{parts}</span>
+              )}
             </li>
           )
         })}

@@ -16,7 +16,7 @@ export function ProximityWordmark({ text }: { text: string }) {
           const cy = r.top + r.height / 2
           const k = Math.max(0, 1 - Math.hypot(e.clientX - cx, e.clientY - cy) / 420)
           el.style.transform = `translateY(${-k * 16}%) rotate(${(e.clientX < cx ? -1 : 1) * k * 5}deg)`
-          el.style.color = k > 0.6 ? 'var(--spark)' : ''
+          el.style.color = k > 0.6 ? 'var(--cyan)' : ''
         }
       })
     }

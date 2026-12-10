@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { proofFigures, proofAttribution, proofEyebrow } from '@/content/proof'
-import { CLIENTS } from '@/content/clients'
+import { Link } from 'react-router-dom'
+import { ClientRoster } from '@/components/proof/ClientRoster'
+import { proofFigures, proofAttribution } from '@/content/proof'
+import { CLIENTS, ROSTER } from '@/content/clients'
 import { WALL_MEDIA } from '@/content/process'
 import { useSceneReveals } from '@/motion/useSceneReveals'
 import { useStillsOnly } from '@/motion/useStillsOnly'
@@ -41,7 +43,7 @@ export function ProofNumbers() {
   }, [stills])
 
   return (
-    <section ref={scope} className="proof2" aria-label="Track record">
+    <section ref={scope} data-storm="heavy" className="proof2" aria-label="Track record">
       <div ref={band} className="proof2__band">
         <div className="proof2__media" aria-hidden data-parallax>
           {stills || !near ? (
@@ -49,6 +51,8 @@ export function ProofNumbers() {
               src={WALL_MEDIA.poster}
               srcSet={`${WALL_MEDIA.poster960} 960w, ${WALL_MEDIA.poster} 1920w`}
               sizes="100vw"
+              width={1920}
+              height={720}
               alt=""
               loading="lazy"
               decoding="async"
@@ -62,41 +66,35 @@ export function ProofNumbers() {
         </div>
         <div className="proof2__scrim" aria-hidden />
         <div className="proof2__inner container-x">
-          <p className="eyebrow">{proofEyebrow}</p>
           <dl className="proof2__grid">
             {proofFigures.map((f) => {
-              const m = /^(.*?)(Cr\+|\+)$/.exec(f.value)
               return (
                 <div key={f.label} className="proof2__cell">
                   <dt className="proof2__label">{f.label}</dt>
                   <dd className="proof2__value">
-                    {m ? m[1] : f.value}
-                    {m && <span className="text-accent-2">{m[2]}</span>}
+                    {f.value}
                   </dd>
-                  {f.icon === 'brands' && (
-                    <dd className="mt-2 flex -space-x-2" aria-label="Some of the brands">
-                      {CLIENTS.slice(0, 6).map((c, i) => (
-                        <img
-                          key={c.id}
-                          src={c.logo}
-                          alt={c.name}
-                          width={28}
-                          height={28}
-                          loading="lazy"
-                          decoding="async"
-                          className="relative size-7 rounded-full border-2 border-bg object-cover"
-                          style={{ zIndex: 6 - i }}
-                        />
-                      ))}
-                    </dd>
-                  )}
                 </div>
               )
             })}
           </dl>
         </div>
       </div>
-      <p className="container-x mt-6 max-w-[70ch] text-xs text-subtle">{proofAttribution}</p>
+      <p className="container-x mt-6 max-w-[70ch] text-sm text-muted">{proofAttribution}</p>
+      <div className="proof2__clients container-x">
+        <div className="proof2__head">
+          <h2 id="roster-title" className="display-sm" data-reveal="lines">
+            {ROSTER.title}
+          </h2>
+          <div className="proof2__meta">
+            <p className="font-mono text-xs text-muted">{ROSTER.shown(CLIENTS.length)}</p>
+            <Link to={ROSTER.link.to} data-cursor="Open" className="proof2__link">
+              {ROSTER.link.label}
+            </Link>
+          </div>
+        </div>
+        <ClientRoster />
+      </div>
     </section>
   )
 }

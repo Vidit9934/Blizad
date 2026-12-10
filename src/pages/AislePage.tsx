@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { Seo, breadcrumbLd } from '../components/Seo'
 import { AISLES, OFFERINGS, type Aisle } from '../content/offerings'
-import { PageCta, PageHero, PageSection } from './PageHero'
+import { StackScene } from '../scenes/home/StackScene'
+import { PageHero, PageSection } from './PageHero'
 import './aisle.css'
 
 /** Where each offering's long-form write-up already lives (kept so existing /services URLs stay useful). */
@@ -21,17 +22,17 @@ const COPY: Record<Aisle, { title: string; line: string; description: string }> 
   marketing: {
     title: 'Marketing that brings buyers.',
     line: 'Ads, social and search, run by one team that also builds your site.',
-    description: 'Meta, Google and LinkedIn ads, social media, SEO, GEO and AEO from Blizad, a Raipur growth marketplace.',
+    description: 'Meta, Google and LinkedIn ads, social media, SEO, GEO and AEO from BlizAd, a Raipur growth marketplace.',
   },
   tech: {
     title: 'Tech built to production standard.',
     line: 'Websites, web apps, marketplaces and hosting from the engineers behind TuneFry.',
-    description: 'Website development, web apps and marketplaces, website care and hosting from Blizad in Raipur.',
+    description: 'Website development, web apps and marketplaces, website care and hosting from BlizAd in Raipur.',
   },
   tools: {
     title: 'Tools you can use today.',
     line: 'Self-serve products from the same team, for when you would rather do it yourself.',
-    description: 'The Blizad Website Builder, Growth Audit and Blizad Hub CRM: self-serve tools for growing online.',
+    description: 'The BlizAd Website Builder, Growth Audit and BlizAd Hub CRM: self-serve tools for growing online.',
   },
 }
 
@@ -77,7 +78,8 @@ export function AislePage({ aisle }: { aisle: Aisle }) {
           </ul>
         </div>
       </PageSection>
-      <PageCta />
+      {/* The goal-to-stack builder lives with the tools now (it left the home page in v12). */}
+      {aisle === 'tools' && <StackScene />}
     </>
   )
 }

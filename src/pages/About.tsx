@@ -6,7 +6,7 @@ import { founders } from '../content/founders'
 import { site } from '../content/site'
 import { Founders } from '../scenes/home/Founders'
 import '../scenes/home/home.css'
-import { PageCta, PageHero, PageSection } from './PageHero'
+import { PageHero, PageSection } from './PageHero'
 
 const values = [
   { title: 'Strategy before spend', text: 'We agree the goal and the measure before a rupee goes into ads or a line of code is written.' },
@@ -19,8 +19,8 @@ export function Component() {
   return (
     <>
       <Seo
-        title="About Blizad: the founders and how we work"
-        description="Blizad is led by Sourav Yadav (Krantiveer), Founder & CEO, and Vidit Vaibhav, Co-founder & CTO. Marketing strategy and production engineering under one roof in Raipur."
+        title="About BlizAd: the founders and how we work"
+        description="BlizAd is led by Sourav Yadav (Krantiveer), Founder & CEO, and Vidit Vaibhav, Co-founder & CTO. Marketing strategy and production engineering under one roof in Raipur."
         path="/about"
         jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])]}
       />
@@ -29,12 +29,12 @@ export function Component() {
       <PageSection labelledBy="story-title">
         <div className="shell shell--wide ruled">
           <h2 id="story-title" className="ruled__label">
-            Why Blizad exists
+            Why BlizAd exists
           </h2>
           <div className="prose">
             <p>
               Most businesses hire one agency for ads, another for the website and a freelancer for SEO. Each does its part;
-              nobody owns the result. Blizad brings strategy, creative, search and engineering together so the campaign, the
+              nobody owns the result. BlizAd brings strategy, creative, search and engineering together so the campaign, the
               page it lands on and the way it is found are planned as one.
             </p>
             <p>
@@ -85,7 +85,6 @@ export function Component() {
           </div>
         </div>
       </PageSection>
-      <PageCta />
     </>
   )
 }

@@ -1,5 +1,5 @@
 /**
- * The marketing work gallery ("Campaigns we've run"). EXAMPLE SLOTS: replace headline/cta with the
+ * The marketing work gallery ("How we'd advertise you" until confirmed, then "Campaigns we've run"). EXAMPLE SLOTS: replace headline/cta with the
  * ad exactly as it ran, add the real creative (media-src/campaigns → npm run media) and a confirmed
  * metric from the ad account report. Until a metric is confirmed the slide shows the ad headline,
  * never a number. Creatives need each client's OK.

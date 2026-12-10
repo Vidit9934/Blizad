@@ -3,6 +3,9 @@ import { site, primaryCta } from '../content/site'
 import { AISLES, AISLE_ORDER, OFFERINGS } from '../content/offerings'
 import { ProximityWordmark } from './immersive/ProximityWordmark'
 import { PlaceholderTag } from './PlaceholderTag'
+import { Icon } from './Icon'
+import { whatsappUrl } from '../lib/lead'
+import { track } from '../lib/track'
 import './footer.css'
 import '../scenes/home/market.css'
 
@@ -15,13 +18,26 @@ const company = [
 
 export function Footer() {
   return (
-    <footer className="footer2" data-3d="footer">
+    <footer data-storm="calm" className="footer2">
       <div className="footer2__inner">
         <div className="footer2__lead">
           <p className="footer2__tag">{site.tagline}</p>
-          <Link to={primaryCta.to} className="footer2__cta" data-cursor="Begin">
-            {primaryCta.label}
-          </Link>
+          <p className="footer2__line text-muted">{site.closingLine}</p>
+          <div className="footer2__actions">
+            <a
+              href={whatsappUrl(`Hi ${site.name}, I'd like to talk about a project.`)}
+              className="footer2__wa"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track('whatsapp_click', { cta_position: 'footer' })}
+            >
+              <Icon name="whatsapp" size={18} />
+              Message on WhatsApp
+            </a>
+            <Link to={primaryCta.to} className="footer2__cta" data-cursor="Begin" data-strike>
+              {primaryCta.label}
+            </Link>
+          </div>
         </div>
 
         <nav className="footer2__cols" aria-label="Footer">
@@ -53,7 +69,7 @@ export function Footer() {
           </div>
         </nav>
 
-        <ProximityWordmark text="BLIZAD" />
+        <ProximityWordmark text="BlizAd" />
 
         <div className="footer2__legal">
           <p>

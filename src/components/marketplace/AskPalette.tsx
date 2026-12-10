@@ -27,7 +27,9 @@ export function AskPalette() {
     else returnTo.current?.focus?.()
   }, [paletteOpen])
 
-  const results = q.trim().length > 2 ? matchOfferings(q).slice(0, 5) : []
+  const searching = q.trim().length > 2
+  // Empty state: a worked example so the palette is never a blank box.
+  const results = searching ? matchOfferings(q).slice(0, 5) : matchOfferings('more leads from Instagram').slice(0, 4)
   return (
     <AnimatePresence>
       {paletteOpen && (
@@ -41,7 +43,7 @@ export function AskPalette() {
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Ask Blizad"
+            aria-label="Ask BlizAd"
             onClick={(e) => e.stopPropagation()}
             initial={{ y: 20, scale: 0.98 }}
             animate={{ y: 0, scale: 1 }}
@@ -68,6 +70,11 @@ export function AskPalette() {
               />
             </form>
             <ul className="max-h-[50vh] overflow-y-auto p-2" role="list">
+              {!searching && (
+                <li className="px-4 pb-1 pt-3 font-mono text-xs uppercase tracking-widest text-muted">
+                  Try: “more leads from Instagram”
+                </li>
+              )}
               {results.map((o) => (
                 <li key={o.id}>
                   <a
@@ -86,7 +93,7 @@ export function AskPalette() {
                   </a>
                 </li>
               ))}
-              {q.trim().length > 2 && results.length === 0 && (
+              {searching && results.length === 0 && (
                 <li className="px-4 py-6 text-center text-muted">
                   Nothing matched.{' '}
                   <button className="underline" onClick={() => ask(q)}>

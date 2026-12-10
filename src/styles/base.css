@@ -68,13 +68,19 @@ dd {
   padding: 0;
 }
 
+/* Only the big headings are condensed; h3/h4 are question- and label-sized and clog at 80% width. */
+h1,
+h2 {
+  font-stretch: var(--display-stretch);
+}
+
 h1,
 h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: 0;
   line-height: 1.02;
   text-wrap: balance;
 }
@@ -108,8 +114,8 @@ button {
 }
 
 ::selection {
-  background: var(--electric);
-  color: var(--white);
+  background: var(--cyan);
+  color: var(--ink-on-brand);
 }
 
 /* ---------- Layout ---------- */
@@ -141,9 +147,11 @@ main {
 }
 
 .scene--ice {
-  --ink: var(--midnight);
+  --ink: var(--navy);
   --muted: var(--muted-dark);
-  --focus: #0a6fe0;
+  --focus: var(--electric-press);
+  /* Bolt Blue is 3.9:1 on paper: text and links on light bands use the pressed step (5.6:1). */
+  --electric: var(--electric-press);
   /* Paper-wipe (usePaperScene.ts): these default to 0, so a scene with the
      hook not mounted (or motion disabled) renders at its settled, full-bleed
      state for free — the clip only ever shrinks the scene's own box inward,
@@ -152,13 +160,13 @@ main {
   --ps-inset: 0px;
   --ps-radius: 0px;
   clip-path: inset(var(--ps-inset) round var(--ps-radius));
-  background: linear-gradient(180deg, #f6fafd 0%, var(--ice) 60%, #eaf2f9 100%);
+  background: linear-gradient(180deg, #fbfdff 0%, var(--paper) 60%, #eaf2f9 100%);
   color: var(--ink);
   color-scheme: light;
 }
 
 .scene--deep {
-  background: linear-gradient(180deg, transparent, rgba(5, 5, 6, 0.85) 18%, rgba(5, 5, 6, 0.85) 82%, transparent);
+  background: linear-gradient(180deg, transparent, rgba(8, 17, 29, 0.85) 18%, rgba(8, 17, 29, 0.85) 82%, transparent);
 }
 
 .visually-hidden {
@@ -195,32 +203,34 @@ main {
 .t-hero {
   font-size: var(--step-hero);
   font-weight: var(--weight-display-heavy);
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   line-height: 1.07;
 }
 
 .t-display {
   font-size: var(--step-display);
   font-weight: var(--weight-display-heavy);
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
   line-height: 1.1;
 }
 
 /* Quiet "statement" register — Dream/Pedigree statements, Voices, FAQ, founder quote. Light-weight display sans, large, no tracking. See DESIGN.md. */
 .t-statement {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: var(--step-editorial);
   font-weight: 400;
   font-style: normal;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   line-height: 1.12;
   text-wrap: balance;
 }
 
 .t-title {
   font-size: var(--step-title);
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-stretch: 90%;
+  font-weight: 700;
+  letter-spacing: 0;
   line-height: 1.08;
 }
 
@@ -271,7 +281,7 @@ main {
 }
 
 .glass {
-  background: rgba(10, 10, 12, 0.94);
+  background: rgba(11, 22, 38, 0.94);
   /* avoid-ai-design-ignore: K3 — named, budgeted surface, see DESIGN.md Glass budget */
   backdrop-filter: blur(8px) saturate(140%);
   border-top: 1px solid color-mix(in srgb, var(--white) 12%, transparent);
@@ -327,16 +337,16 @@ main {
   cursor: not-allowed;
 }
 
+/* The gradient is the one brand signature: primary fill only, dark ink (white on the cyan end fails contrast). */
 .btn--primary {
-  --btn-bg: var(--electric-fill);
-  --btn-ink: var(--white);
-  --btn-line: var(--electric-fill);
+  --btn-bg: var(--grad);
+  --btn-ink: var(--ink-on-brand);
+  --btn-line: transparent;
 }
 
 .btn--primary:hover {
-  --btn-bg: var(--electric-press);
-  --btn-line: var(--electric);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--electric) 22%, transparent);
+  --btn-bg: linear-gradient(90deg, #3d99ff, #5ce6ff);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cyan) 22%, transparent);
 }
 
 .btn--quiet {

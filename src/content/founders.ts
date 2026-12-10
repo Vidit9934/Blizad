@@ -22,7 +22,7 @@ export const founders: Founder[] = [
     focus: 'Strategy, performance marketing and brand',
     initials: 'SY',
     portrait: null,
-    bio: 'Seven years connecting business strategy, digital advertising and creative brand building. Sourav has managed Google, Meta and LinkedIn campaigns for 50+ brands and leads how Blizad plans, spends and grows.',
+    bio: 'Seven years connecting business strategy, digital advertising and creative brand building. Sourav has managed Google, Meta and LinkedIn campaigns for 50+ brands and leads how BlizAd plans, spends and grows.',
     knowsAbout: ['Performance marketing', 'Google Ads', 'Meta Ads', 'LinkedIn Ads', 'Brand strategy'],
     quote: 'We don’t hand off a brief and disappear until the review call. You get one team — strategy, build and search — moving at the speed the opportunity actually needs.',
   },
@@ -33,7 +33,7 @@ export const founders: Founder[] = [
     focus: 'Engineering, search and hosting',
     initials: 'VV',
     portrait: null,
-    bio: 'Full-stack engineer with experience on products for Google and Thomson Reuters. Vidit built TuneFry, My Life Choices and SCDM Accelerator, and runs Blizad’s AI-native engineering as a certified Claude practitioner.',
+    bio: 'Full-stack engineer with experience on products for Google and Thomson Reuters. Vidit built TuneFry, My Life Choices and SCDM Accelerator, and runs BlizAd’s AI-native engineering as a certified Claude practitioner.',
     knowsAbout: [
       'Full-stack web development',
       'Web application architecture',

@@ -21,10 +21,25 @@ export const organizationLd = {
   name: site.name,
   legalName: site.legalName.value,
   url: absoluteUrl('/'),
-  logo: absoluteUrl('/favicon.svg'),
+  logo: absoluteUrl('/icon-512.png'),
   slogan: site.tagline,
   description: site.description,
   email: site.email.value,
+  // Only verified contact data reaches structured data: no placeholder number, no guessed profiles.
+  ...(site.phoneDisplay.confirmed
+    ? {
+        telephone: site.phoneDisplay.value,
+        contactPoint: {
+          '@type': 'ContactPoint',
+          contactType: 'sales',
+          telephone: site.phoneDisplay.value,
+          email: site.email.value,
+          areaServed: 'IN',
+          availableLanguage: ['en', 'hi'],
+        },
+      }
+    : {}),
+  ...(site.social.confirmed && site.social.value.length ? { sameAs: site.social.value } : {}),
   address: {
     '@type': 'PostalAddress',
     addressLocality: site.city,
@@ -86,7 +101,12 @@ export function Seo({ title, description, path, jsonLd = [], noindex }: SeoProps
       <meta property="og:description" content={description} />
       <meta property="og:url" content={url} />
       <meta property="og:image" content={absoluteUrl('/og.png')} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={`${site.name}: ${site.tagline}`} />
       <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={absoluteUrl('/og.png')} />
+      <meta name="twitter:image:alt" content={`${site.name}: ${site.tagline}`} />
       {[organizationLd, ...jsonLd].map((data, index) => (
         <script key={index} type="application/ld+json">
           {safeJson(data)}

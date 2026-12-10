@@ -98,8 +98,8 @@ export function AskBar({
           size === 'lg' ? 'h-14 px-6' : 'h-12 px-5 text-sm',
         )}
       >
-        <BoltGlyph className="h-4 w-3 text-spark" />
-        <span className="hidden sm:inline">Ask Blizad</span>
+        <BoltGlyph className="h-4 w-3 text-cyan" />
+        <span className="hidden sm:inline">Ask BlizAd</span>
         <span className="sm:hidden">Ask</span>
       </button>
     </motion.form>

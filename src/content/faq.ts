@@ -4,7 +4,7 @@ import type { ServiceFaq } from './services'
 export const homeFaqs: ServiceFaq[] = [
   {
     category: 'Cost and timeline',
-    q: 'What does it cost to work with Blizad?',
+    q: 'What does it cost to work with BlizAd?',
     a: 'It depends on scope. After a short call we send a written proposal with fixed fees for build work and a monthly fee for ongoing marketing, search or hosting. No surprise invoices.',
   },
   {
@@ -25,7 +25,7 @@ export const homeFaqs: ServiceFaq[] = [
   {
     category: 'How we work',
     q: 'Can one team really do marketing and engineering?',
-    a: 'That is the point of Blizad. Sourav leads strategy and paid acquisition; Vidit leads engineering, search and hosting. Campaigns and the site they land on are planned together.',
+    a: 'That is the point of BlizAd. Sourav leads strategy and paid acquisition; Vidit leads engineering, search and hosting. Campaigns and the site they land on are planned together.',
   },
   {
     category: 'How we work',

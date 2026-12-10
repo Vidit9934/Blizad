@@ -38,7 +38,7 @@ export function BackdropVideo({ media, className, trigger }: { media: BackdropMe
   return (
     <div className={className} aria-hidden data-parallax>
       {stills || !near ? (
-        <img src={media.poster} srcSet={`${media.poster960} 960w, ${media.poster} 1600w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
+        <img src={media.poster} srcSet={`${media.poster960} 960w, ${media.poster} 1600w`} sizes="100vw" width={1600} height={900} alt="" loading="lazy" decoding="async" />
       ) : (
         <video ref={video} autoPlay muted loop playsInline preload="none" poster={media.poster} aria-hidden tabIndex={-1}>
           <source src={media.webm} type="video/webm" />

@@ -35,7 +35,7 @@ const SCENES: Scene[] = [
 ]
 const byId = (id: string) => OFFERINGS.find((o) => o.id === id) as Offering
 
-/** Scripted loop: a goal is typed, Blizad assembles a cross-aisle stack. Runs only while in view. */
+/** Scripted loop: a goal is typed, BlizAd assembles a cross-aisle stack. Runs only while in view. */
 export function StackBuilder() {
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { margin: '-15% 0px' })
@@ -92,7 +92,7 @@ export function StackBuilder() {
         </AnimatePresence>
         <div className="mt-8 flex gap-2" aria-hidden>
           {SCENES.map((_, i) => (
-            <span key={i} className={cn('h-1 rounded-full transition-all duration-500', i === s ? 'w-10 bg-spark' : 'w-5 bg-line-strong')} />
+            <span key={i} className={cn('h-1 rounded-full transition-[width,background-color] duration-500', i === s ? 'w-10 bg-cyan' : 'w-5 bg-line-strong')} />
           ))}
         </div>
       </div>
@@ -125,7 +125,7 @@ export function StackBuilder() {
           <span>
             {count} offering{count === 1 ? '' : 's'} · {aisles} aisle{aisles === 1 ? '' : 's'} · one team
           </span>
-          <span className={cn('size-2 rounded-full', count === scene.picks.length ? 'bg-spark' : 'bg-line-strong')} />
+          <span className={cn('size-2 rounded-full', count === scene.picks.length ? 'bg-cyan' : 'bg-line-strong')} />
         </div>
       </div>
     </div>

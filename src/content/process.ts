@@ -12,15 +12,14 @@ export interface ProcessStep {
 }
 
 export const PROCESS = {
-  eyebrow: '08 — How it works',
   title: 'From first message to',
   accent: 'momentum.',
 }
 
 export const PROCESS_STEPS: ProcessStep[] = [
-  { n: '1', title: 'Pick', line: 'Browse the aisles or ask Blizad. Choose one offering or a full stack.', color: 'var(--accent-2)', clip: 'pick' },
+  { n: '1', title: 'Pick', line: 'Browse the aisles or ask BlizAd. Choose one offering or a full stack.', color: 'var(--accent-2)', clip: 'pick' },
   { n: '2', title: 'Plan', line: 'One strategist maps targets, timelines and budget across every aisle you picked.', color: 'var(--fg)', clip: 'plan' },
-  { n: '3', title: 'Build & launch', line: 'Campaigns, sites and tools go live, tracked from day one.', color: 'var(--spark)', clip: 'build' },
+  { n: '3', title: 'Build & launch', line: 'Campaigns, sites and tools go live, tracked from day one.', color: 'var(--cyan)', clip: 'build' },
   { n: '4', title: 'Compound', line: 'Weekly optimisation across marketing and tech, with one report.', color: 'var(--accent-2)', clip: 'compound' },
 ]
 

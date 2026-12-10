@@ -24,7 +24,7 @@ interface Props {
 }
 
 /**
- * The "Blizad duotone": one art direction for mismatched photos (founders, roster covers, work).
+ * The "BlizAd duotone": one art direction for mismatched photos (founders, roster covers, work).
  * Shadows map to --bg, highlights to --accent-2, plus static grain; full colour on hover.
  * Never use it on campaign creatives: ads must look like the real ads.
  */
@@ -32,8 +32,8 @@ export function DuotoneImage({
   src,
   alt,
   ratio = '4/5',
-  shadow = '#07070A',
-  highlight = '#7B93FF',
+  shadow = '#0B1626',
+  highlight = '#5CC8FF',
   colorOnHover = true,
   priority = false,
   srcSet,
@@ -66,6 +66,8 @@ export function DuotoneImage({
         srcSet={srcSet}
         sizes={sizes}
         alt={alt}
+        width={1200}
+        height={750}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
         style={{ filter: `url(#${id})` }}
@@ -78,6 +80,8 @@ export function DuotoneImage({
           srcSet={srcSet}
           sizes={sizes}
           alt=""
+          width={1200}
+          height={750}
           aria-hidden
           loading="lazy"
           decoding="async"

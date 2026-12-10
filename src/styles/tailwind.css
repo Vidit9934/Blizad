@@ -14,7 +14,8 @@
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-accent-2: var(--accent-2);
-  --color-spark: var(--spark);
+  --color-cyan: var(--cyan);
+  --color-bolt-text: var(--bolt-text);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --font-display: var(--ff-display);

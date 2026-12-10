@@ -23,14 +23,38 @@ export function Scene3DBoundary() {
   const tier = useSceneTier() // 'full' | 'light' | 'static' | null
   const [mod, setMod] = useState<SceneModule | null>(null)
 
+  // The ~236KB 3D chunk is fetched only when a [data-3d] section is actually in the page (Home), and only
+  // once the browser is idle, so it never competes with first paint. Static/reduced-motion tiers never load it.
   useEffect(() => {
     if (tier !== 'full' && tier !== 'light') return
     let cancelled = false
-    import('./ImmersiveCanvas').then((m) => {
-      if (!cancelled) setMod(m)
+    let started = false
+    let idle = 0
+    const load = () => {
+      if (started || cancelled) return
+      started = true
+      import('./ImmersiveCanvas').then((m) => {
+        if (!cancelled) setMod(m)
+      })
+    }
+    const schedule = () => {
+      if (started || idle) return
+      idle = 1
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(load, { timeout: 1500 })
+      else window.setTimeout(load, 300)
+    }
+    const present = () => document.querySelector('[data-3d]') !== null
+    const mo = new MutationObserver(() => {
+      if (present()) {
+        mo.disconnect()
+        schedule()
+      }
     })
+    if (present()) schedule()
+    else mo.observe(document.body, { childList: true, subtree: true })
     return () => {
       cancelled = true
+      mo.disconnect()
     }
   }, [tier])
 

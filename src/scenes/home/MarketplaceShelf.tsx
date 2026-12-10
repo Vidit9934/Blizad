@@ -10,7 +10,7 @@ import { useMarketplace } from '@/components/marketplace/store'
 import { OfferingCover } from '@/components/marketplace/OfferingCover'
 import './market.css'
 
-/** Cards shown before "Show all". An active Ask Blizad query always shows everything so suggestions are never hidden. */
+/** Cards shown before "Show all". An active Ask BlizAd query always shows everything so suggestions are never hidden. */
 const COLLAPSED_COUNT = 3
 
 /** Pexels stock (a forward-moving corridor of light: the aisle), duotone baked in. Illustration only. */
@@ -49,7 +49,7 @@ function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; 
             <span
               className={cn(
                 'rounded-full border px-2.5 py-1 font-mono text-[11px]',
-                o.status.value === 'live' ? 'border-line text-muted' : 'border-spark/40 text-spark',
+                o.status.value === 'live' ? 'border-line text-muted' : 'border-cyan/40 text-cyan',
               )}
             >
               {STATUS_LABEL[o.status.value]}
@@ -75,7 +75,7 @@ function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; 
         <a
           href={o.href}
           aria-label={`${o.name}: details`}
-          className="grid size-11 place-items-center rounded-full border border-line transition-all duration-300 group-hover:rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-fg"
+          className="grid size-11 place-items-center rounded-full border border-line transition-[rotate,background-color,border-color,color] duration-300 group-hover:rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-fg"
         >
           <ArrowUpRight aria-hidden className="size-4" />
         </a>
@@ -103,12 +103,11 @@ export function MarketplaceShelf() {
   }
 
   return (
-    <section ref={scope} id="marketplace" className="marketplace-scene container-x section-y" aria-labelledby="shelf-title">
+    <section ref={scope} data-storm="medium" id="marketplace" className="marketplace-scene container-x section-y" aria-labelledby="shelf-title">
       <BackdropVideo media={AISLE_MEDIA} trigger={scope} className="shelf-media" />
       <div className="shelf-scrim" aria-hidden />
-      <p className="eyebrow">03 — The marketplace</p>
-      <h2 id="shelf-title" className="display mt-4">
-        Pick an aisle. <span className="text-accent-2">Or pick a goal.</span>
+      <h2 id="shelf-title" className="display">
+        Pick an aisle. Or pick a goal.
       </h2>
       <p className="mt-5 max-w-[52ch] text-[clamp(1rem,1.2vw,1.125rem)] text-muted">
         Every offering is a clear product: what you get, how long it takes, and what it costs. Mix aisles freely; it is one team behind all of them.

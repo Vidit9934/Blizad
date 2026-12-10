@@ -4,14 +4,14 @@ import { Seo, breadcrumbLd } from '../components/Seo'
 import { builds, techIcon } from '../content/builds'
 import { serviceGroups } from '../content/services'
 import { track } from '../lib/track'
-import { PageCta, PageHero, PageSection } from './PageHero'
+import { PageHero, PageSection } from './PageHero'
 
 export function Component() {
   return (
     <>
       <Seo
         title="Work: platforms we've engineered"
-        description="TuneFry, My Life Choices and SCDM Accelerator: music distribution, a personalised wellness marketplace and a hackathon platform, engineered by Blizad co-founder Vidit Vaibhav."
+        description="TuneFry, My Life Choices and SCDM Accelerator: music distribution, a personalised wellness marketplace and a hackathon platform, engineered by BlizAd co-founder Vidit Vaibhav."
         path="/work"
         jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Work', path: '/work' }])]}
       />
@@ -82,7 +82,6 @@ export function Component() {
           </div>
         </div>
       </PageSection>
-      <PageCta title="Want yours on this page next?" />
     </>
   )
 }

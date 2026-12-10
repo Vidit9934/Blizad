@@ -11,11 +11,9 @@ export function Founders() {
   const scope = useRef<HTMLElement>(null)
   useSceneReveals(scope) // v4: portrait mask reveal + parallax
   return (
-    <section ref={scope} className="founders2 container-x section-y" aria-labelledby="founders-title">
-      <p className="eyebrow">09 — The team</p>
-      {/* avoid-ai-design-ignore: SD5 - brief-mandated accent phrase, owner-approved v10 */}
-      <h2 id="founders-title" className="display mt-4">
-        Two brains. <span className="text-accent-2">One counter.</span>
+    <section ref={scope} data-storm="light" className="founders2 container-x section-y" aria-labelledby="founders-title">
+      <h2 id="founders-title" className="display">
+        Two brains. One counter.
       </h2>
       <div className="founders2__grid">
         {founders.map((f, i) => (

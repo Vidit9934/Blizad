@@ -21,9 +21,8 @@ export function StackScene() {
     <section ref={scope} className="stack-scene container-x section-y" aria-labelledby="stack-title">
       <BackdropVideo media={NETWORK_MEDIA} trigger={scope} className="stack-scene__media" />
       <div className="stack-scene__scrim" aria-hidden />
-      <p className="eyebrow">04 — Ask Blizad</p>
-      <h2 id="stack-title" className="display mt-4">
-        Tell us the goal. <span className="text-accent-2">We assemble the stack.</span>
+      <h2 id="stack-title" className="display">
+        Tell us the goal. We assemble the stack.
       </h2>
       <div className="mt-12">
         <StackBuilder />

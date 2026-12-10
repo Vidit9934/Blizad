@@ -14,7 +14,7 @@ export interface Testimonial {
  * tag (relabelled "Illustrative example" in Voices.tsx) and the section subhead both
  * disclose this on the rendered page itself, not just in this comment. Each uses a
  * generic, unnamed role/industry — never a specific real company, and never one of
- * Blizad's actual named clients from builds.ts/credentials.ts. Real quotes replace
+ * BlizAd's actual named clients from builds.ts/credentials.ts. Real quotes replace
  * these the day a client agrees to be quoted.
  */
 export const testimonials: Testimonial[] = [
