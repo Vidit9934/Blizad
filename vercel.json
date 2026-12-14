@@ -1,4 +1,5 @@
 {
+  "trailingSlash": false,
   "redirects": [
     { "source": "/(.*)", "has": [{ "type": "host", "value": "blizad.com" }], "destination": "https://www.blizad.com/$1", "permanent": true },
     { "source": "/(.*)", "has": [{ "type": "host", "value": "blizad.in" }], "destination": "https://www.blizad.com/$1", "permanent": true },

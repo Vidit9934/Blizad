@@ -26,6 +26,7 @@ const known = new Set(pages)
 const issues = []
 const titles = new Map()
 const descriptions = new Map()
+const canonicals = new Map()
 
 for (const page of pages) {
   const html = await readFile(join(DIST, page === '/' ? '' : page, 'index.html'), 'utf8')
@@ -44,6 +45,11 @@ for (const page of pages) {
 
   const canonical = first(html, /rel="canonical" href="([^"]*)"/)
   if (!canonical) warn('missing canonical')
+  else canonicals.set(page, canonical)
+
+  // Content must be visible in the static HTML; motion may only hide it on the client (see CLAUDE.md).
+  const hidden = (html.match(/style="[^"]*opacity:\s*0[;"]/g) ?? []).filter((style) => !/stop-opacity/.test(style)).length
+  if (hidden) warn(`${hidden} element(s) server-rendered with inline opacity:0 (hidden until JS runs)`)
   if (!meta('property', 'og:title') || !meta('property', 'og:image')) warn('missing Open Graph title/image')
   if (!meta('name', 'twitter:card')) warn('missing twitter:card')
   if (/noindex/.test(robots) && !NOINDEX_ALLOWED.has(page)) warn('unexpected noindex')
@@ -74,6 +80,33 @@ for (const page of pages) {
 
 for (const [title, owners] of titles) if (owners.length > 1) issues.push(`duplicate <title> "${title}" on ${owners.join(', ')}`)
 for (const [text, owners] of descriptions) if (owners.length > 1) issues.push(`duplicate description on ${owners.join(', ')}`)
+
+// Every sitemap URL must be some page's canonical (one URL per page, same form everywhere).
+try {
+  const sitemap = await readFile(join(DIST, 'sitemap.xml'), 'utf8')
+  const urls = all(sitemap, /<loc>([^<]+)<\/loc>/g)
+  const canonicalSet = new Set(canonicals.values())
+  for (const url of urls) if (!canonicalSet.has(url)) issues.push(`sitemap URL ${url} is not any page's canonical`)
+  for (const [page, canonical] of canonicals) if (!NOINDEX_ALLOWED.has(page) && !urls.includes(canonical)) issues.push(`${page}  canonical missing from sitemap.xml`)
+} catch {
+  issues.push('sitemap.xml not found in dist (run after scripts/sitemap.mjs)')
+}
+
+// Opt-in: SEO_LIVE=https://www.blizad.com compares each live <title> with the freshly built one (detects a stale deploy).
+if (process.env.SEO_LIVE) {
+  const live = process.env.SEO_LIVE.replace(/\/$/, '')
+  for (const page of pages) {
+    if (NOINDEX_ALLOWED.has(page)) continue
+    const built = first(await readFile(join(DIST, page === '/' ? '' : page, 'index.html'), 'utf8'), /<title[^>]*>([^<]*)<\/title>/)
+    try {
+      const res = await fetch(live + page, { signal: AbortSignal.timeout(15000) })
+      const liveTitle = first(await res.text(), /<title[^>]*>([^<]*)<\/title>/)
+      if (liveTitle !== built) issues.push(`${page}  live title "${liveTitle}" differs from build "${built}" (stale deploy?)`)
+    } catch (error) {
+      issues.push(`${page}  live fetch failed: ${error.message}`)
+    }
+  }
+}
 
 console.log(`\nSEO audit: ${pages.length} pages, ${issues.length} issue(s)`)
 for (const issue of issues) console.log(`  - ${issue}`)

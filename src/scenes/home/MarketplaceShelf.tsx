@@ -167,7 +167,8 @@ export function MarketplaceShelf() {
 
       {visible.length > 0 && (
         <div id="shelf-grid" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <AnimatePresence mode="popLayout">
+          {/* initial={false}: the first cards render visible in the pre-rendered HTML (no opacity:0 until JS); later filter changes still animate */}
+          <AnimatePresence mode="popLayout" initial={false}>
             {visible.map((o) => (
               <OfferingCard key={o.id} o={o} suggested={!!matched?.has(o.id)} dim={!!matched && !matched.has(o.id)} />
             ))}
