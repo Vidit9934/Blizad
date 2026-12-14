@@ -18,19 +18,22 @@ const DEEP_DIVE: Record<string, string> = {
   hosting: '/services/hosting',
 }
 
-const COPY: Record<Aisle, { title: string; line: string; description: string }> = {
+const COPY: Record<Aisle, { title: string; seoTitle: string; line: string; description: string }> = {
   marketing: {
     title: 'Marketing that brings buyers.',
+    seoTitle: 'Digital marketing: ads, social, SEO, GEO and AEO',
     line: 'Ads, social and search, run by one team that also builds your site.',
     description: 'Meta, Google and LinkedIn ads, social media, SEO, GEO and AEO from BlizAd, a Raipur growth marketplace.',
   },
   tech: {
     title: 'Tech built to production standard.',
+    seoTitle: 'Web development, web apps and hosting',
     line: 'Websites, web apps, marketplaces and hosting from the engineers behind TuneFry.',
     description: 'Website development, web apps and marketplaces, website care and hosting from BlizAd in Raipur.',
   },
   tools: {
     title: 'Tools you can use today.',
+    seoTitle: 'Website Builder, Growth Audit and CRM tools',
     line: 'Self-serve products from the same team, for when you would rather do it yourself.',
     description: 'The BlizAd Website Builder, Growth Audit and BlizAd Hub CRM: self-serve tools for growing online.',
   },
@@ -43,7 +46,7 @@ export function AislePage({ aisle }: { aisle: Aisle }) {
   return (
     <>
       <Seo
-        title={`${AISLES[aisle].label}: ${copy.title}`}
+        title={copy.seoTitle}
         description={copy.description}
         path={path}
         jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: AISLES[aisle].label, path }])]}

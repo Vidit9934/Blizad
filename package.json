@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite-react-ssg dev",
-    "build": "tsc -b && vite-react-ssg build && node scripts/sitemap.mjs && node scripts/check-claims.mjs",
+    "build": "tsc -b && vite-react-ssg build && node scripts/sitemap.mjs && node scripts/check-claims.mjs && node scripts/check-seo.mjs --strict",
     "preview": "vite preview --port 4173",
     "capture:builds": "node scripts/capture-builds.mjs",
     "qa": "node scripts/qa-scroll.mjs",

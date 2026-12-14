@@ -17,10 +17,9 @@ async function findPages(dir, base = '') {
 }
 
 const pages = (await findPages('dist')).filter((page) => !EXCLUDE.has(page)).sort()
-const today = new Date().toISOString().slice(0, 10)
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((page) => `  <url><loc>${SITE}${page === '/' ? '/' : page}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${pages.map((page) => `  <url><loc>${SITE}${page === '/' ? '/' : page}</loc></url>`).join('\n')}
 </urlset>
 `
 await writeFile('dist/sitemap.xml', xml)

@@ -125,3 +125,7 @@ Replace placeholders in `src/content/site.ts` (email, WhatsApp, phone, domain), 
 - **Glass**: `.glass` (real blur) on static panels only: hero readings, proof cells, tool cards, founder cards, testimonials. Shelf cards move on hover, so no blur there. Override `.glass`'s radius with a compound selector (bundle order).
 - **Visitor-facing placeholder tags** (`PlaceholderTag visitorFacing`) render cyan-outlined (`.placeholder-tag--public`); dev-only review markers stay gold.
 - `qa-strikes.mjs` "bolts start from different places" is flaky by design: it checks bolt *origins*, which `resolveOrigin` leans randomly up to 40% of the width; caps are unaffected.
+
+## SEO gate (2026-12-13)
+- The site is **SSG, not request-time SSR**: every route is pre-rendered to `dist/**/index.html`, which is what crawlers fetch. No Node server is needed for SEO.
+- `scripts/check-seo.mjs` runs last in `npm run build` with `--strict`: unique title/description, one `<h1>`, canonical, OG/Twitter, valid JSON-LD, no stray `noindex`, >=120 words in server HTML, internal links resolve to built routes. `SEO_DIST=<dir>` points it at another folder (used to test it against a broken fixture). A new route must pass these or the build fails.
