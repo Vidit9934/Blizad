@@ -1,5 +1,8 @@
 {
   "trailingSlash": false,
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ],
   "redirects": [
     { "source": "/(.*)", "has": [{ "type": "host", "value": "blizad.com" }], "destination": "https://www.blizad.com/$1", "permanent": true },
     { "source": "/(.*)", "has": [{ "type": "host", "value": "blizad.in" }], "destination": "https://www.blizad.com/$1", "permanent": true },
