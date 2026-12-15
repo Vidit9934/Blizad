@@ -10,9 +10,6 @@ import { OfferingCover } from '@/components/marketplace/OfferingCover'
 import { ToolCards } from './ToolCards'
 import './market.css'
 
-/** Cards shown before "Show all". An active Ask BlizAd query always shows everything so suggestions are never hidden. */
-const COLLAPSED_COUNT = 3
-
 const STATUS_LABEL = { live: 'Live', beta: 'Beta', soon: 'Coming soon' } as const
 
 function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; dim: boolean }) {
@@ -25,13 +22,13 @@ function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; 
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       data-cursor="Open"
       className={cn(
-        'group relative flex flex-col rounded-card border bg-elev p-6 transition-[border-color,translate] duration-300 hover:-translate-y-1',
+        'shelf__card group relative flex flex-col rounded-card border bg-elev p-6 transition-[border-color] duration-300',
         suggested ? 'border-accent shadow-[0_0_0_1px_var(--accent)]' : 'border-line hover:border-line-strong',
       )}
     >
       <span className={cn('absolute inset-x-6 top-0 z-10 h-px', AISLES[o.aisle].stripe)} />
       {/* bleed via the wrapper's negative margins: cn() is plain clsx, so a width class here would tie with the cover's own w-full */}
-      <div className="-mx-6 -mt-6 mb-6 overflow-hidden rounded-t-card">
+      <div className="shelf__cover -mx-6 -mt-6 mb-6 overflow-hidden rounded-t-card">
         <OfferingCover o={o} />
       </div>
       <div className="flex items-center justify-between gap-3">
@@ -50,9 +47,9 @@ function OfferingCard({ o, suggested, dim }: { o: Offering; suggested: boolean; 
           )}
         </span>
       </div>
-      <h3 className="mt-5 font-display text-2xl font-semibold leading-tight tracking-tight">{o.name}</h3>
+      <h3 className="shelf__name mt-5 font-display text-2xl font-semibold leading-tight tracking-tight">{o.name}</h3>
       <p className="mt-2 text-muted">{o.outcome}</p>
-      <ul className="mb-6 mt-5 space-y-2 text-sm" role="list">
+      <ul className="shelf__includes mb-6 mt-5 space-y-2 text-sm" role="list">
         {o.includes.map((x) => (
           <li key={x} className="flex gap-2.5">
             <TickGlyph className="mt-0.5 size-4 shrink-0 text-accent-2" />
@@ -82,22 +79,18 @@ export function MarketplaceShelf() {
   useSceneReveals(scope) // runs the backdrop's data-parallax
   const { aisle, setAisle, query, setQuery, setPaletteOpen } = useMarketplace()
   const [goal, setGoal] = useState<Goal | 'all'>('all')
-  const [expanded, setExpanded] = useState(false)
+  const rail = useRef<HTMLDivElement>(null)
   const matched = query ? new Set(matchOfferings(query).map((o) => o.id)) : null
-  // Tools render as ToolCards (status, audit form, waitlists) under All and Tools, so the grid holds marketing + tech;
-  // an Ask query still puts any matched tool in the grid as a suggestion.
-  const list = OFFERINGS.filter(
-    (o) => (aisle === 'all' || o.aisle === aisle) && (goal === 'all' || o.goals.includes(goal)) && (o.aisle !== 'tools' || !!query),
-  )
-  const showTools = !query && (aisle === 'all' || aisle === 'tools')
+  // One screen (2026-12-15): every matching offering sits in one sideways row (no "Show all"); tools are cards in that
+  // row under All. The Tools tab shows the ToolCards instead (status, audit form, waitlists), unless an Ask query is on.
+  const list = OFFERINGS.filter((o) => (aisle === 'all' || o.aisle === aisle) && (goal === 'all' || o.goals.includes(goal)))
+  const showTools = !query && aisle === 'tools'
   const tabs: (Aisle | 'all')[] = ['all', 'marketing', 'tech', 'tools']
-  const showAll = expanded || !!query
-  const visible = showAll ? list : list.slice(0, COLLAPSED_COUNT)
-  const collapsible = !query && list.length > COLLAPSED_COUNT
-  const collapse = () => {
-    setExpanded(false)
-    const top = document.getElementById('shelf-title')?.getBoundingClientRect().top
-    if (top !== undefined) (window as Window & { __lenis?: { scrollTo: (y: number, o?: object) => void } }).__lenis?.scrollTo(window.scrollY + top - 120, { duration: 0.8 })
+  const slide = (d: 1 | -1) => {
+    const el = rail.current
+    const card = el?.firstElementChild as HTMLElement | null
+    if (!el || !card) return
+    el.scrollBy({ left: d * (card.offsetWidth + 16), behavior: 'smooth' })
   }
 
   return (
@@ -105,12 +98,12 @@ export function MarketplaceShelf() {
       <h2 id="shelf-title" className="display">
         Pick an aisle. Or pick a goal.
       </h2>
-      <p className="mt-5 max-w-[52ch] text-[clamp(1rem,1.2vw,1.125rem)] text-muted">
+      <p className="shelf__intro mt-5 max-w-[52ch] text-[clamp(1rem,1.2vw,1.125rem)] text-muted">
         Every offering is a clear product: what you get, how long it takes, and what it costs. Mix aisles freely; it is one team behind all of them.
       </p>
 
       <LayoutGroup>
-        <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="shelf__filters flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div role="tablist" aria-label="Aisles" className="isolate flex w-full gap-1 rounded-full border border-line bg-elev p-1 md:w-fit md:flex-wrap">
             {tabs.map((t) => (
               <button
@@ -119,7 +112,7 @@ export function MarketplaceShelf() {
                 aria-selected={aisle === t}
                 onClick={() => {
                   setAisle(t)
-                  setExpanded(false)
+                  rail.current?.scrollTo({ left: 0 })
                 }}
                 className={cn(
                   // phones: four tabs share one row (flex-1, tighter padding); the active tab is a soft tint, not a solid white blob
@@ -139,7 +132,7 @@ export function MarketplaceShelf() {
                 key={g}
                 onClick={() => {
                   setGoal(goal === g ? 'all' : g)
-                  setExpanded(false)
+                  rail.current?.scrollTo({ left: 0 })
                 }}
                 aria-pressed={goal === g}
                 className={cn(
@@ -165,38 +158,39 @@ export function MarketplaceShelf() {
         </div>
       )}
 
-      {visible.length > 0 && (
-        <div id="shelf-grid" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {/* initial={false}: the first cards render visible in the pre-rendered HTML (no opacity:0 until JS); later filter changes still animate */}
-          <AnimatePresence mode="popLayout" initial={false}>
-            {visible.map((o) => (
-              <OfferingCard key={o.id} o={o} suggested={!!matched?.has(o.id)} dim={!!matched && !matched.has(o.id)} />
-            ))}
-          </AnimatePresence>
-        </div>
+      {showTools ? (
+        <ToolCards />
+      ) : (
+        list.length > 0 && (
+          <div id="shelf-grid" ref={rail} className="shelf__rail" tabIndex={0} role="region" aria-label="Offerings">
+            {/* initial={false}: the first cards render visible in the pre-rendered HTML (no opacity:0 until JS); later filter changes still animate */}
+            <AnimatePresence mode="popLayout" initial={false}>
+              {list.map((o) => (
+                <OfferingCard key={o.id} o={o} suggested={!!matched?.has(o.id)} dim={!!matched && !matched.has(o.id)} />
+              ))}
+            </AnimatePresence>
+          </div>
+        )
       )}
 
-      {collapsible && (
-        <div className="mt-8 flex justify-center">
-          <button
-            onClick={() => (expanded ? collapse() : setExpanded(true))}
-            aria-expanded={expanded}
-            aria-controls="shelf-grid"
-            className="rounded-full border border-line px-6 py-3 text-sm text-fg transition-colors hover:border-accent hover:bg-accent hover:text-accent-fg"
-          >
-            {expanded ? 'Show fewer' : `Show all ${list.length} offerings`}
+      <div className="shelf__foot">
+        <p className="text-muted">
+          Can’t find it?{' '}
+          <button onClick={() => setPaletteOpen(true)} className="underline underline-offset-4 hover:text-fg">
+            Tell us what you need
           </button>
-        </div>
-      )}
-
-      {showTools && <ToolCards />}
-
-      <p className="mt-10 text-muted">
-        Can’t find it?{' '}
-        <button onClick={() => setPaletteOpen(true)} className="underline underline-offset-4 hover:text-fg">
-          Tell us what you need
-        </button>
-      </p>
+        </p>
+        {!showTools && list.length > 1 && (
+          <div className="shelf__arrows">
+            <button type="button" aria-label="Previous offerings" aria-controls="shelf-grid" onClick={() => slide(-1)}>
+              ←
+            </button>
+            <button type="button" aria-label="More offerings" aria-controls="shelf-grid" onClick={() => slide(1)}>
+              →
+            </button>
+          </div>
+        )}
+      </div>
     </section>
   )
 }

@@ -155,7 +155,15 @@ for (const width of widths) {
     // parent never shows up in scrollWidth, so check text and controls directly.
     const clipped = await page.evaluate(() =>
       [...document.querySelectorAll('main h1, main h2, main h3, main p, main a, main button, main input')]
-        .filter((el) => !el.closest('.builds__track, .desk, .visually-hidden, [hidden]'))
+        .filter((el) => !el.closest('.builds__track, .visually-hidden, [hidden]'))
+        // a swipeable row (builds, shelf rail, chip rows) shows the next item cut on purpose
+        .filter((el) => {
+          for (let p = el.parentElement; p; p = p.parentElement) {
+            const o = getComputedStyle(p).overflowX
+            if (o === 'auto' || o === 'scroll') return false
+          }
+          return true
+        })
         .filter((el) => {
           const r = el.getBoundingClientRect()
           return r.width > 0 && (r.right > window.innerWidth + 1 || r.left < -1)

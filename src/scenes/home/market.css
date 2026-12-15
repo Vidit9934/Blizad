@@ -696,3 +696,592 @@ figure.testimonials__card {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ==== One screen per section (2026-12-15, Vidit: "every section should fit in 100vh") ==========================
+   The How-it-works recipe for Proof, Marketplace, Founders and FAQ, at every width: the section is one screen tall
+   including the nav (padding-top = nav offset), its content is centred, and every size that would push it past the
+   fold is capped by svh. FAQ uses min-height (an opened answer may grow it); the others are exactly 100svh.
+   Measure from the section's own top (scrollIntoView stops short by the scroll padding). */
+.proof2,
+.marketplace-scene.section-y,
+.founders2.section-y,
+.faq2.section-y {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: calc(var(--nav-offset) + 1svh) clamp(16px, 3svh, 40px);
+}
+.proof2,
+.marketplace-scene.section-y,
+.founders2.section-y {
+  height: 100svh;
+  min-height: 0;
+}
+.faq2.section-y {
+  min-height: 100svh;
+}
+.marketplace-scene > *,
+.founders2 > *,
+.faq2 > * {
+  width: 100%;
+}
+.marketplace-scene .display,
+.founders2 .display,
+.faq2 .display {
+  font-size: min(var(--fs-40-96), max(1.75rem, 6.5svh));
+}
+
+/* -- Proof: figures + the 12-client roster -- */
+.proof2 .proof2__band {
+  padding-block: 0;
+}
+.proof2 .proof2__grid .proof2__cell {
+  padding: clamp(12px, 2.4svh, 28px);
+}
+.proof2 .proof2__value {
+  font-size: min(var(--fs-30-56), max(1.5rem, 5.6svh));
+}
+.proof2 .proof2__clients {
+  margin-top: clamp(16px, 4svh, 72px);
+}
+.proof2 .proof2__head {
+  margin-bottom: clamp(8px, 1.6svh, 28px);
+}
+.proof2 .proof2__head .display-sm {
+  font-size: min(var(--fs-28-44-c), max(1.375rem, 4.4svh));
+}
+.proof2 .rollcall__row {
+  min-height: clamp(40px, 6.8svh, 84px);
+}
+.proof2 .rollcall__avatar {
+  width: min(44px, max(30px, 4.6svh));
+  height: min(44px, max(30px, 4.6svh));
+}
+.proof2 .rollcall__name {
+  font-size: min(var(--step-title), max(1rem, 2.8svh));
+}
+/* under 900px the roster is three compact tiles per row (avatar over name): 12 clients in 4 rows */
+@media (max-width: 899px) {
+  .proof2 .rollcall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 10px;
+    row-gap: clamp(10px, 2svh, 20px);
+    border-bottom: 0;
+  }
+  .proof2 .rollcall__item {
+    border-top: 0;
+  }
+  .proof2 .rollcall__row {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 6px;
+    min-height: 0;
+    text-align: center;
+  }
+  .proof2 .rollcall__row::before,
+  .proof2 .rollcall__go {
+    display: none;
+  }
+  .proof2 .rollcall__avatar {
+    width: min(40px, max(28px, 4.4svh));
+    height: min(40px, max(28px, 4.4svh));
+  }
+  .proof2 .rollcall__name {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: var(--fs-12);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .proof2 .proof2__note {
+    font-size: var(--fs-12);
+    line-height: 1.45;
+  }
+}
+
+/* -- Marketplace: one sideways row of offering cards; the Tools tab shows the tool cards instead -- */
+.marketplace-scene .shelf__intro {
+  margin-top: clamp(6px, 1.4svh, 20px);
+  font-size: min(1.125rem, max(0.875rem, 2.2svh));
+}
+.marketplace-scene .shelf__filters {
+  margin-top: clamp(12px, 3svh, 40px);
+}
+.shelf__rail {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: clamp(12px, 2.6svh, 32px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(260px, calc((100% - 32px) / 3), 420px);
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.shelf__rail::-webkit-scrollbar {
+  display: none;
+}
+.shelf__rail:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.shelf__rail .shelf__card {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+.shelf__card .shelf__cover {
+  flex: none;
+}
+.shelf__card .shelf__cover > div {
+  aspect-ratio: auto;
+  height: clamp(56px, 17svh, 220px);
+}
+.shelf__card .shelf__name {
+  margin-top: clamp(8px, 1.8svh, 20px);
+  font-size: min(1.5rem, max(1.125rem, 2.8svh));
+}
+.shelf__card .shelf__includes {
+  margin-block: clamp(8px, 1.6svh, 20px) clamp(8px, 2svh, 24px);
+}
+.shelf__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-top: clamp(10px, 2svh, 28px);
+}
+.shelf__foot p {
+  margin: 0;
+  font-size: min(1.125rem, max(0.875rem, 2.2svh));
+}
+.shelf__arrows {
+  display: flex;
+  gap: 8px;
+}
+.shelf__arrows button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--t-hover) var(--ease-hover);
+}
+.shelf__arrows button:hover {
+  border-color: var(--line-strong);
+}
+@media (hover: none) {
+  .shelf__arrows {
+    display: none; /* touch swipes the row */
+  }
+}
+.marketplace-scene .tools-block {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: clamp(12px, 2.6svh, 32px);
+  display: flex;
+  flex-direction: column;
+}
+.marketplace-scene .tools-block__title {
+  margin-bottom: clamp(8px, 1.6svh, 24px);
+  font-size: min(var(--fs-28-44-c), max(1.25rem, 3.6svh));
+}
+.marketplace-scene .tools-row {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.marketplace-scene .tools-row .tool-card {
+  padding: clamp(14px, 2.6svh, 40px);
+  overflow: hidden;
+}
+/* short screens: drop what repeats elsewhere (the includes lists; the intro line) */
+@media (max-height: 820px) {
+  .shelf__card .shelf__includes,
+  .marketplace-scene .tools-row .tool-list {
+    display: none;
+  }
+}
+@media (max-height: 700px) {
+  .marketplace-scene .shelf__intro {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .shelf__rail {
+    grid-auto-columns: min(82%, 340px);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+  /* goal chips: one scrollable row instead of wrapping lines */
+  .marketplace-scene .shelf__filters > div:last-child {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+  .marketplace-scene .shelf__filters > div:last-child > * {
+    flex: none;
+  }
+  .marketplace-scene .shelf__filters {
+    gap: 10px;
+  }
+  .marketplace-scene .tools-row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(82%, 340px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+  .marketplace-scene .tools-row .tool-card {
+    scroll-snap-align: start;
+  }
+}
+
+/* -- Founders: two cards; the monogram tile and the type are svh-capped -- */
+.founders2 .founders2__grid {
+  margin-top: clamp(14px, 3.4svh, 56px);
+  gap: clamp(12px, 2.4svh, 24px);
+}
+.founders2 .founders2__item .founders2__card {
+  padding: clamp(16px, 3svh, 40px);
+}
+.founders2 .founders2__mono,
+.founders2 .founders2__photo {
+  aspect-ratio: auto;
+  height: clamp(72px, 22svh, 280px);
+  font-size: min(var(--fs-56-112), 12svh);
+}
+.founders2 .founders2__brain {
+  margin-top: clamp(10px, 2.2svh, 24px);
+}
+.founders2 .founders2__card h3 {
+  font-size: min(var(--fs-28-44-c), max(1.25rem, 3.8svh));
+}
+.founders2 .founders2__card > p:last-child {
+  margin-top: clamp(6px, 1.4svh, 16px);
+  font-size: min(1rem, max(0.875rem, 2.1svh));
+}
+/* under 900px the cards stack: the monogram becomes a 56px tile beside the name, the bio is clamped */
+@media (max-width: 899px) {
+  .founders2 .founders2__item .founders2__card {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+  }
+  .founders2 .founders2__mono,
+  .founders2 .founders2__photo {
+    grid-row: 1 / span 3;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--r-sm);
+    font-size: var(--fs-24);
+  }
+  .founders2 .founders2__brain {
+    margin-top: 0;
+  }
+  .founders2 .founders2__card h3 {
+    margin-top: 2px;
+  }
+  .founders2 .founders2__card > p:last-child {
+    grid-column: 1 / -1;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+  }
+}
+
+/* -- FAQ: closed questions fit one screen; an opened answer may grow the section (min-height) -- */
+.faq2 .faq2__list {
+  margin-top: clamp(14px, 3.4svh, 48px);
+}
+.faq2 .faq-columns {
+  gap: clamp(12px, 3svh, 48px) clamp(24px, 4vw, 64px);
+}
+.faq2 .faq-group__title {
+  margin-bottom: clamp(4px, 1svh, 16px);
+  font-size: min(var(--fs-20-24), max(1rem, 2.6svh));
+}
+.faq2 .faq__item summary {
+  min-height: clamp(44px, 7.4svh, 72px);
+  padding-block: clamp(6px, 1.4svh, 24px);
+}
+.faq2 .faq__q {
+  font-size: min(var(--fs-18_4-24), max(0.9375rem, 2.4svh));
+}
+
+/* -- Footer: the closing screen; spacing and the watermark are svh-capped -- */
+.footer2 {
+  padding-top: clamp(32px, 8svh, 112px);
+}
+.footer2 .footer2__cols {
+  margin-top: clamp(20px, 5svh, 56px);
+}
+.footer2 .proxmark {
+  margin-top: clamp(12px, 4svh, 56px);
+  font-size: min(var(--fs-64-240), 20svh);
+}
+@media (max-width: 899px) {
+  .footer2 .footer2__cols {
+    gap: 18px 24px;
+  }
+  .footer2 .footer2__cols ul {
+    gap: 2px;
+  }
+  .footer2 .footer2__cols a {
+    font-size: var(--fs-14);
+  }
+  .footer2 .footer2__head {
+    margin-bottom: 8px;
+  }
+  .footer2 .footer2__tag {
+    font-size: var(--fs-28);
+  }
+}
+
+/* -- Phones and tablets (one screen each, continued) -- */
+@media (max-width: 899px) {
+  /* proof: smaller figures, one-line roster heading */
+  .proof2 .proof2__band {
+    gap: 10px;
+  }
+  .proof2 .proof2__grid {
+    gap: 8px;
+  }
+  .proof2 .proof2__grid .proof2__cell {
+    gap: 4px;
+    padding: 12px 14px;
+  }
+  .proof2 .proof2__value {
+    font-size: min(var(--fs-30-56), max(1.375rem, 3.6svh));
+  }
+  .proof2 .proof2__label {
+    font-size: var(--fs-12);
+  }
+  .proof2 .proof2__head .display-sm {
+    font-size: min(var(--fs-28-44-c), max(1.25rem, 3svh));
+  }
+  .proof2 .proof2__head {
+    gap: 4px 16px;
+  }
+
+  /* marketplace: the intro goes (the cards say it), cards show name, outcome and price */
+  .marketplace-scene .shelf__intro {
+    display: none;
+  }
+  .shelf__card .shelf__includes {
+    display: none;
+  }
+  .shelf__card .shelf__cover > div {
+    height: clamp(56px, 14svh, 160px);
+  }
+  .shelf__card .shelf__name + p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  /* bleed to the screen edge: #marketplace > * sets margin-inline:auto, so this needs the id */
+  #marketplace .shelf__rail,
+  #marketplace .shelf__filters > div:last-child,
+  #marketplace .tools-row {
+    margin-inline: calc(var(--gutter) * -1);
+    max-width: none;
+    width: auto;
+  }
+}
+
+/* -- How it works on phones/tablets: one screen, steps only (the per-step pictures are the desktop frame's job) -- */
+@media (max-width: 1023.98px) {
+  .how.section-y {
+    height: 100svh;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: calc(var(--nav-offset) + 1svh) clamp(16px, 3svh, 40px);
+  }
+  .how > h2 {
+    width: 100%;
+    font-size: min(var(--fs-40-96), max(1.75rem, 6svh));
+  }
+  .how .how__body {
+    width: 100%;
+    margin-top: clamp(10px, 2.4svh, 32px);
+  }
+  .how .how__card {
+    display: none;
+  }
+  .how .how__step {
+    --n-size: min(var(--fs-40-80), max(1.75rem, 5svh));
+    padding-block: clamp(8px, 1.8svh, 24px);
+  }
+  .how .how__step h3 {
+    font-size: min(var(--fs-28-40, 2.5rem), max(1.125rem, 3svh));
+  }
+  .how .how__step p {
+    margin-top: clamp(2px, 0.6svh, 10px);
+    font-size: min(1rem, max(0.875rem, 2.1svh));
+  }
+}
+
+/* -- Builds below 900px (and with reduced motion): one screen, the card's screenshot takes what the text leaves.
+   Compound selectors: home.css can land after this file in the bundle. -- */
+@media (max-width: 899px), (prefers-reduced-motion: reduce) {
+  .builds.builds {
+    height: 100svh;
+    min-height: 0;
+    gap: clamp(10px, 2svh, 24px);
+    padding-block: calc(var(--nav-offset) + 1svh) clamp(16px, 3svh, 40px);
+  }
+  .builds .builds__head {
+    gap: clamp(6px, 1.4svh, 20px);
+  }
+  .builds .builds__problem {
+    font-size: min(var(--fs-22_4-32), max(0.9375rem, 2.2svh));
+  }
+  .builds .builds__head .display {
+    font-size: min(var(--fs-40-72), max(1.75rem, 5svh));
+  }
+  .builds .builds__track {
+    flex: 1 1 0;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .builds .build {
+    height: 100%;
+    width: min(84vw, 420px);
+    grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+    row-gap: clamp(6px, 1.2svh, 12px);
+    padding: clamp(12px, 2svh, 24px);
+  }
+  .builds .build--next {
+    width: min(70vw, 340px);
+  }
+  .builds .build__frame {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
+  }
+  /* the frame is portrait here: keep the site's top-left (logo, headline) in view */
+  .builds .build__frame img {
+    object-position: left top;
+  }
+  .builds .build__meta {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 0;
+  }
+  .builds .build__name {
+    min-width: 0;
+    font-size: min(var(--fs-28-40), max(1.25rem, 3svh));
+  }
+  .builds .build__line {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .builds .build__stack {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .builds .build__stack li {
+    flex: none;
+  }
+}
+@media (max-width: 899px) {
+  .builds .builds__sub {
+    display: none;
+  }
+}
+
+/* -- Footer: tighter on short and narrow screens -- */
+.footer2 .proxmark {
+  font-size: min(var(--fs-64-240), 16svh);
+}
+@media (max-width: 899px) {
+  .footer2 {
+    padding-top: clamp(24px, 5svh, 56px);
+  }
+  .footer2 .footer2__lead {
+    gap: 14px;
+  }
+  .footer2 .footer2__line {
+    font-size: var(--fs-15);
+  }
+  /* rows of 24px or more (the AA target size), and the 4 columns fit one screen */
+  .footer2 .footer2__cols a {
+    min-height: max(24px, 3.6svh);
+    line-height: 1.3;
+  }
+  .footer2 .footer2__cols li + li {
+    margin-top: 4px;
+  }
+  .footer2 .footer2__actions {
+    gap: 8px 16px;
+  }
+  .footer2 .footer2__legal {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+  /* the proximity wordmark only reacts to a mouse, and the nav already names the brand */
+  .footer2 .proxmark {
+    display: none;
+  }
+  .footer2 .footer2__cols {
+    gap: 20px 24px;
+  }
+}
+
+/* Phones up to 900px tall: the footer still fits under the nav in one screen; the FAQ trims its gaps. */
+@media (max-width: 560px) and (max-height: 900px) {
+  .faq2 .faq__item summary {
+    padding-block: 4px;
+  }
+  .footer2 .footer2__lead {
+    gap: 8px 14px;
+  }
+  .footer2 .footer2__wa {
+    min-height: 44px;
+  }
+  .footer2 .footer2__cols {
+    margin-top: 16px;
+    gap: 14px 20px;
+  }
+  .footer2 .footer2__cols a {
+    font-size: var(--fs-14);
+  }
+  .footer2 .footer2__cols li + li {
+    margin-top: 0;
+  }
+  .footer2 .footer2__legal {
+    flex-wrap: nowrap;
+    margin-top: 12px;
+    padding-top: 8px;
+  }
+  .footer2 .footer2__legal p {
+    flex: 1 1 auto;
+    font-size: var(--fs-12);
+  }
+  .footer2 .footer2__legal .pause-storm {
+    flex: none;
+  }
+}
