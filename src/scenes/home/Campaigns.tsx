@@ -17,7 +17,7 @@ const N = CAMPAIGNS.length
  * bars on top; a list beside it names each campaign (client, channel, goal, line) and jumps to it.
  *
  * Timing is CSS: the active bar fills over 5s (`reel-fill`) and its `animationend` advances the reel, so
- * pausing is just `animation-play-state` (hover/focus inside the reel, `html.calm`, the pause button, and
+ * pausing is just `animation-play-state` (keyboard focus inside the reel, `html.calm`, the pause button, and
  * off-screen via `data-run`). Reduced motion: no fill animation, so no auto-advance; taps, arrows and the
  * list still work. The first ad and every campaign's text are in the server HTML (AnimatePresence
  * initial={false}: no inline opacity:0). framer owns the slide transition; nothing here uses GSAP.

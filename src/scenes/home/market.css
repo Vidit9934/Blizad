@@ -698,36 +698,26 @@ figure.testimonials__card {
 }
 
 /* ==== One screen per section (2026-12-15, Vidit: "every section should fit in 100vh") ==========================
-   The How-it-works recipe for Proof, Marketplace, Founders and FAQ, at every width: the section is one screen tall
+   The How-it-works recipe for Proof and Marketplace, at every width (Founders and FAQ keep their natural height, Vidit 2026-12-16): the section is one screen tall
    including the nav (padding-top = nav offset), its content is centred, and every size that would push it past the
-   fold is capped by svh. FAQ uses min-height (an opened answer may grow it); the others are exactly 100svh.
+   fold is capped by svh.
    Measure from the section's own top (scrollIntoView stops short by the scroll padding). */
 .proof2,
-.marketplace-scene.section-y,
-.founders2.section-y,
-.faq2.section-y {
+.marketplace-scene.section-y {
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding-block: calc(var(--nav-offset) + 1svh) clamp(16px, 3svh, 40px);
 }
 .proof2,
-.marketplace-scene.section-y,
-.founders2.section-y {
+.marketplace-scene.section-y {
   height: 100svh;
   min-height: 0;
 }
-.faq2.section-y {
-  min-height: 100svh;
-}
-.marketplace-scene > *,
-.founders2 > *,
-.faq2 > * {
+.marketplace-scene > * {
   width: 100%;
 }
-.marketplace-scene .display,
-.founders2 .display,
-.faq2 .display {
+.marketplace-scene .display {
   font-size: min(var(--fs-40-96), max(1.75rem, 6.5svh));
 }
 
@@ -951,80 +941,6 @@ figure.testimonials__card {
   .marketplace-scene .tools-row .tool-card {
     scroll-snap-align: start;
   }
-}
-
-/* -- Founders: two cards; the monogram tile and the type are svh-capped -- */
-.founders2 .founders2__grid {
-  margin-top: clamp(14px, 3.4svh, 56px);
-  gap: clamp(12px, 2.4svh, 24px);
-}
-.founders2 .founders2__item .founders2__card {
-  padding: clamp(16px, 3svh, 40px);
-}
-.founders2 .founders2__mono,
-.founders2 .founders2__photo {
-  aspect-ratio: auto;
-  height: clamp(72px, 22svh, 280px);
-  font-size: min(var(--fs-56-112), 12svh);
-}
-.founders2 .founders2__brain {
-  margin-top: clamp(10px, 2.2svh, 24px);
-}
-.founders2 .founders2__card h3 {
-  font-size: min(var(--fs-28-44-c), max(1.25rem, 3.8svh));
-}
-.founders2 .founders2__card > p:last-child {
-  margin-top: clamp(6px, 1.4svh, 16px);
-  font-size: min(1rem, max(0.875rem, 2.1svh));
-}
-/* under 900px the cards stack: the monogram becomes a 56px tile beside the name, the bio is clamped */
-@media (max-width: 899px) {
-  .founders2 .founders2__item .founders2__card {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    column-gap: 14px;
-    align-items: center;
-  }
-  .founders2 .founders2__mono,
-  .founders2 .founders2__photo {
-    grid-row: 1 / span 3;
-    width: 56px;
-    height: 56px;
-    border-radius: var(--r-sm);
-    font-size: var(--fs-24);
-  }
-  .founders2 .founders2__brain {
-    margin-top: 0;
-  }
-  .founders2 .founders2__card h3 {
-    margin-top: 2px;
-  }
-  .founders2 .founders2__card > p:last-child {
-    grid-column: 1 / -1;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
-    overflow: hidden;
-  }
-}
-
-/* -- FAQ: closed questions fit one screen; an opened answer may grow the section (min-height) -- */
-.faq2 .faq2__list {
-  margin-top: clamp(14px, 3.4svh, 48px);
-}
-.faq2 .faq-columns {
-  gap: clamp(12px, 3svh, 48px) clamp(24px, 4vw, 64px);
-}
-.faq2 .faq-group__title {
-  margin-bottom: clamp(4px, 1svh, 16px);
-  font-size: min(var(--fs-20-24), max(1rem, 2.6svh));
-}
-.faq2 .faq__item summary {
-  min-height: clamp(44px, 7.4svh, 72px);
-  padding-block: clamp(6px, 1.4svh, 24px);
-}
-.faq2 .faq__q {
-  font-size: min(var(--fs-18_4-24), max(0.9375rem, 2.4svh));
 }
 
 /* -- Footer: the closing screen; spacing and the watermark are svh-capped -- */
@@ -1251,11 +1167,8 @@ figure.testimonials__card {
   }
 }
 
-/* Phones up to 900px tall: the footer still fits under the nav in one screen; the FAQ trims its gaps. */
+/* Phones up to 900px tall: the footer still fits under the nav in one screen. */
 @media (max-width: 560px) and (max-height: 900px) {
-  .faq2 .faq__item summary {
-    padding-block: 4px;
-  }
   .footer2 .footer2__lead {
     gap: 8px 14px;
   }

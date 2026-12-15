@@ -348,7 +348,8 @@
 .reel[data-run] .reel__fill--active {
   animation-play-state: running;
 }
-.reel:is(:hover, :focus-within) .reel__fill--active,
+/* keyboard focus only: a mouse over (or a click in) the reel never stops it (Vidit); the Pause button does */
+.reel:has(:focus-visible) .reel__fill--active,
 html.calm .reel__fill--active {
   animation-play-state: paused;
 }
