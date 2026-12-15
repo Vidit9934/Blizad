@@ -51,13 +51,16 @@ for (const width of widths) {
       const r = el.getBoundingClientRect()
       return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight && getComputedStyle(el).visibility !== 'hidden'
     }
-    return { bg: getComputedStyle(nav).backgroundColor, cta: visible(cta), wa: visible(wa) }
+    return { bg: getComputedStyle(nav).backgroundColor, blur: getComputedStyle(nav).backdropFilter, cta: visible(cta), wa: visible(wa) }
   })
+  // The minifier once dropped the unprefixed backdrop-filter (it keeps only the last of a prefixed pair with var()),
+  // so the nav and every .glass panel shipped with no blur. Computed value must not be "none".
+  gate(`${width}: nav backdrop blur applied`, /blur\(/.test(navState.blur), navState.blur)
   gate(`${width}: Start a project visible at scroll 0`, navState.cta)
   gate(`${width}: WhatsApp visible at scroll 0`, navState.wa)
-  // v14: the nav is dense frosted glass; opaque enough that content never competes with the links (alpha >= .8).
+  // Hardened glass (2026-12-15): at .82 hero copy read through the pill; alpha >= .9 keeps it from competing with the links.
   const navAlpha = /^rgb\(/.test(navState.bg) ? 1 : Number(/,\s*([\d.]+)\)$/.exec(navState.bg)?.[1] ?? 0)
-  gate(`${width}: nav background near-opaque (alpha >= .8)`, navAlpha >= 0.8, navState.bg)
+  gate(`${width}: nav background near-opaque (alpha >= .9)`, navAlpha >= 0.9, navState.bg)
 
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready

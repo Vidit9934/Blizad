@@ -42,7 +42,7 @@ export const CLIENTS: Client[] = [
   { id: 'connectx', name: 'ConnectX Events', href: IG('connectx_events'), logo: logo('connectx'), logoOnDark: true,
     sector: tbc('Events'), work: tbc(['Social']), aisles: ['marketing'] },
   { id: 'doz-dripz', name: 'Doz Dripz', href: IG('doz.dripz'), logo: logo('doz-dripz'), logoOnDark: true,
-    sector: tbc('Fashion'), work: tbc(['Meta Ads']), aisles: ['marketing'], featured: true },
+    sector: tbc('Music'), work: tbc(['Meta Ads']), aisles: ['marketing'], featured: true },
   { id: 'harmonica', name: 'Harmonica Studios', href: IG('theharmonicastudios'), logo: logo('harmonica'), logoOnDark: false,
     sector: tbc('Music'), work: tbc(['Branding']), aisles: ['marketing'] },
   { id: 'kmf-media', name: 'KMF Media', href: IG('kmfmedia.in'), logo: logo('kmf-media'), logoOnDark: true,

@@ -203,7 +203,8 @@ main {
   text-decoration: none;
   transition: top 0.2s var(--ease-out);
 }
-.skip-link:focus {
+/* keyboard only: a mouse click or a page-capture tool focusing it must not show it */
+.skip-link:focus-visible {
   top: 12px;
 }
 
@@ -288,10 +289,10 @@ main {
   background: linear-gradient(160deg, var(--glass-2), var(--glass) 60%);
   border: 1px solid var(--frost);
   border-radius: 20px;
+  /* avoid-ai-design-ignore: K3 — Safari prefix first: Lightning CSS keeps only the LAST of the pair when the value has var() */
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
   /* avoid-ai-design-ignore: K3 — v14 glass system on static panels, see DESIGN.md v14 */
   backdrop-filter: blur(var(--blur)) saturate(140%);
-  /* avoid-ai-design-ignore: K3 — Safari prefix of the line above */
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 20px 50px -20px rgba(0, 0, 0, 0.55);
@@ -408,10 +409,10 @@ html.struck .glass.edge::after {
   --btn-bg: var(--glass-2);
   --btn-ink: var(--white);
   --btn-line: var(--frost-2);
+  /* avoid-ai-design-ignore: K3 — Safari prefix first: Lightning CSS keeps only the LAST of the pair when the value has var() */
+  -webkit-backdrop-filter: blur(12px);
   /* avoid-ai-design-ignore: K3 — static button, part of the v14 glass system */
   backdrop-filter: blur(12px);
-  /* avoid-ai-design-ignore: K3 — Safari prefix of the line above */
-  -webkit-backdrop-filter: blur(12px);
 }
 .btn--glass:hover {
   --btn-bg: rgba(180, 215, 255, 0.16);

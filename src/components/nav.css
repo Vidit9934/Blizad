@@ -8,17 +8,24 @@
   max-width: calc(var(--max) + var(--nav-inset) * 2);
   margin-inline: auto;
   border-radius: var(--r-pill);
-  /* v14 frosted pill: dense navy glass (alpha .82, qa-scroll gates >= .8) so content passing under it never competes
-     with the links. The frost border and inset light come from the same recipe as .glass. */
-  background: rgba(11, 22, 38, 0.82);
+  /* Hardened frosted pill (2026-12-15): alpha .94 plus a heavier blur, so hero copy and ads passing under it are never
+     legible through it (at .82 they were). qa-scroll gates alpha >= .9. Frost border and inset light as in .glass. */
+  background: rgba(11, 22, 38, 0.94);
   border: 1px solid var(--frost);
+  /* avoid-ai-design-ignore: K3 — Safari prefix first: Lightning CSS keeps only the LAST of the pair when the value has var() */
+  -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(160%);
   /* avoid-ai-design-ignore: K3 — the nav bar is part of the v14 glass system (static, never animated) */
-  backdrop-filter: blur(var(--blur)) saturate(140%);
-  /* avoid-ai-design-ignore: K3 — Safari prefix of the line above */
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--nav-blur)) saturate(160%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 20px 50px -20px rgba(0, 0, 0, 0.6);
+}
+
+/* avoid-ai-design-ignore: K3 */
+@supports not (backdrop-filter: blur(1px)) {
+  .nav {
+    background: var(--midnight);
+  }
 }
 
 /* v6: a flat, un-blurred dim scrim behind the open mega-menu (KMF-inspired dimmed-menu

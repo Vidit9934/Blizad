@@ -35,6 +35,7 @@
   --frost: rgba(200, 230, 255, 0.16); /* glass borders, rules inside glass */
   --frost-2: rgba(200, 230, 255, 0.28);
   --blur: 18px; /* backdrop blur of .glass; the perf fallback lowers this, see DESIGN.md v14 */
+  --nav-blur: 28px; /* the nav pill: heavier than .glass so text under it never reads through */
   --accent-text: linear-gradient(90deg, #7fe6f5, #00d9ff 40%, #0a7cff); /* the one accent phrase per heading */
 
   /* Roles */

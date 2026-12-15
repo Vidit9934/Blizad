@@ -178,12 +178,12 @@
   }
 }
 
-/* ---- Campaigns: one desk of devices (no pin) ------------------------------------------------------------ */
+/* ---- Campaigns: the story reel (one phone, one ad at a time; no pin) --------------------------------------- */
 .campaigns {
-  overflow: hidden; /* depth travel and tilts never cause a sideways scroll */
+  overflow: hidden; /* the slide transition never causes a sideways scroll */
 }
 
-/* device shells: each screen is a size container, so the UI inside scales with the device (cqw) */
+/* phone shell: the screen is a size container, so the UI inside scales with the phone (cqw) */
 .device {
   position: relative;
   background: #0d0d12;
@@ -206,189 +206,352 @@
 .device--phone .device__screen {
   border-radius: 12% / 5.6%;
 }
-.device--tablet {
-  padding: 3.6%;
-  border-radius: 7%;
-}
-.device--tablet .device__screen {
-  border-radius: 3.6%;
-}
-.device--laptop {
-  background: none;
-  border: 0;
-  box-shadow: none;
-}
-.device--laptop .device__lid {
-  padding: 1.6% 1.6% 2.4%;
-  border-radius: 2.4% / 3.6%;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  background: #0d0d12;
-  border: 1px solid var(--line-strong);
-  border-bottom: 0;
-  box-shadow: 0 60px 120px -40px rgba(0, 0, 0, 0.85);
-}
-.device--laptop .device__screen {
-  border-radius: 0.6%;
-}
-/* the deck: wider than the lid, a lip at the front edge */
-.device__base {
-  position: relative;
-  margin: 0 -7%;
-  padding-top: 2.6%;
-  border-radius: 0 0 40% 40% / 0 0 100% 100%;
-  background: linear-gradient(#1b2d47, var(--midnight-raised) 70%);
-  box-shadow: 0 30px 50px -24px rgba(0, 0, 0, 0.95);
-}
-.device__base::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 14%;
-  height: 35%;
-  translate: -50% 0;
-  border-radius: 0 0 8px 8px;
-  background: #0b0b0f;
-}
 
-/* the desk itself */
-.desk {
-  position: relative;
+.reel {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(260px, 300px);
+  justify-content: space-between;
+  gap: clamp(40px, 7vw, 112px);
+  align-items: center;
   margin-block: clamp(32px, 4vw, 56px);
 }
-.desk__item {
+
+/* the list: one row per campaign, the active one lit */
+.reel__list {
+  display: grid;
+  gap: 10px;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.desk__label {
-  margin-top: 14px;
-  font-family: var(--ff-mono);
-  font-size: var(--fs-12);
-  letter-spacing: 0.04em;
-  color: var(--fg-muted);
-  text-align: center;
+.reel__item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  width: 100%;
+  min-height: 44px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.62;
+  transition:
+    opacity var(--t-hover) var(--ease-hover),
+    background-color var(--t-hover) var(--ease-hover),
+    border-color var(--t-hover) var(--ease-hover);
 }
-.desk__metric {
-  display: block;
+.reel__item:hover {
+  opacity: 0.9;
+}
+.reel__item[aria-current] {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--cyan) 10%, transparent), transparent 70%);
+}
+.reel__item[aria-current]::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 18px;
+  bottom: 18px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--cyan);
+}
+.reel .reel__avatar {
+  width: 48px;
+  height: 48px;
+}
+.reel__text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.reel__client {
+  font-family: var(--font-display);
+  font-size: var(--fs-20-24);
+  font-weight: 600;
+  letter-spacing: var(--track-snug);
+  line-height: 1.15;
+}
+.reel__meta {
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--cyan);
+}
+.reel__line {
+  font-size: var(--fs-15);
+  color: var(--muted);
+}
+.reel__metric {
   margin-top: 6px;
-  font-family: var(--ff-display);
+  font-family: var(--font-display);
   font-size: var(--fs-24);
-  color: var(--fg);
   letter-spacing: var(--track-tight);
 }
 
-/* desktop: devices overlap on one stage, placed in % so the composition scales with the width */
-@media (min-width: 1024px) {
-  /* laptop in the middle; the tablet steps in front of its lower-left corner, the feed phone in front of its
-     right edge (over the empty side of the results page), the story phone stands on its own at the far right */
-  .desk {
-    aspect-ratio: 2.05 / 1;
-    max-width: 1440px;
-    margin-inline: auto;
-    /* the stage already ends ~8% below the lowest device: no extra gap before the channel chips (round 3) */
-    margin-block-end: 0;
+/* the phone, on a static cyan glow */
+.reel__stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+.reel__stage::before {
+  content: '';
+  position: absolute;
+  inset: -12% -30%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cyan) 20%, transparent), transparent);
+  pointer-events: none;
+}
+.reel .reel__phone {
+  width: 100%;
+}
+
+.reel__bars {
+  position: absolute;
+  inset-inline: 5cqw;
+  top: 15cqw; /* in cqw like the screens' top padding, so bars and content never collide */
+  z-index: 20;
+  display: flex;
+  gap: 1.4cqw;
+}
+.reel__bar {
+  flex: 1;
+  height: 0.9cqw;
+  min-height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.3);
+}
+.reel__fill {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.reel__fill--done {
+  transform: scaleX(1);
+}
+/* the clock: the active bar fills over 5s; its animationend advances the reel (Campaigns.tsx) */
+.reel__fill--active {
+  animation: reel-fill 5s linear forwards;
+  animation-play-state: paused;
+}
+.reel[data-run] .reel__fill--active {
+  animation-play-state: running;
+}
+.reel:is(:hover, :focus-within) .reel__fill--active,
+html.calm .reel__fill--active {
+  animation-play-state: paused;
+}
+@keyframes reel-fill {
+  to {
+    transform: scaleX(1);
   }
-  .desk__item {
-    position: absolute;
-  }
-  .desk__item--laptop {
-    left: 20%;
-    top: 0;
-    width: 57%;
-    z-index: 1;
-    --rot: 0deg;
-  }
-  .desk__item--tablet {
-    left: 1%;
-    top: 30%;
-    width: 21%;
-    z-index: 3;
-    --rot: -4deg;
-  }
-  .desk__item--feed {
-    left: 64.5%;
-    top: 25%;
-    width: 15.5%;
-    z-index: 4;
-    --rot: 4deg;
-  }
-  .desk__item--story {
-    left: 82%;
-    top: 7%;
-    width: 16.5%;
-    z-index: 2;
-    --rot: 7deg;
-  }
-  .desk__tilt {
-    rotate: var(--rot);
-    transition:
-      rotate 0.6s var(--ease-out),
-      scale 0.6s var(--ease-out);
-  }
-  .desk__item {
-    transition: opacity 0.4s var(--ease-out);
-  }
-  .desk[data-live] .desk__item {
-    will-change: transform; /* framer drives x/y on this layer; the big shadows must not repaint per frame */
-  }
-  .desk__item[data-active] {
-    z-index: 5;
-  }
-  .desk__item[data-active] .desk__tilt {
-    rotate: calc(var(--rot) * 0.35);
-    scale: 1.04;
-  }
-  .desk__item[data-dim] {
-    opacity: 0.55;
-  }
-  /* the name sits under a device only while it is in front */
-  .desk__label {
-    position: absolute;
-    inset-inline: 0;
-    top: 100%;
-    opacity: 0;
-    translate: 0 -6px;
-    transition:
-      opacity 0.3s var(--ease-out),
-      translate 0.3s var(--ease-out);
-  }
-  .desk__item[data-active] .desk__label {
-    opacity: 1;
-    translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel__fill--active {
+    animation: none;
+    transform: scaleX(1);
   }
 }
 
-/* tablet portrait and phones: a calm grid, laptop first, two phones side by side, the tablet last */
+/* tap zones over the screen: left third back, the rest forward (as story viewers do) */
+.reel__tap {
+  position: absolute;
+  top: 12%;
+  bottom: 0;
+  z-index: 25;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.reel__tap--prev {
+  left: 0;
+  width: 34%;
+}
+.reel__tap--next {
+  right: 0;
+  width: 66%;
+}
+.reel__tap:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -4px;
+  border-radius: 12px;
+}
+
+.reel__pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-14);
+  cursor: pointer;
+  transition:
+    color var(--t-hover) var(--ease-hover),
+    border-color var(--t-hover) var(--ease-hover);
+}
+.reel__pause:hover {
+  color: var(--fg);
+  border-color: var(--line-strong);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel__pause {
+    display: none; /* nothing auto-advances, so there is nothing to pause */
+  }
+}
+
+.reel__side {
+  display: grid;
+  gap: clamp(14px, 2.6svh, 28px);
+  align-content: center;
+  min-width: 0;
+}
+.reel__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* One screen from 1024px (nav included), the How-it-works recipe: the section is 100svh, the title and the
+   list rows are svh-capped, and the phone takes its width from the height left after the nav, the title and
+   the paddings (phone height ~= 2.09 x its width). */
+@media (min-width: 1024px) {
+  .campaigns.section-y {
+    height: 100svh;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: calc(var(--nav-offset) + 1svh) clamp(16px, 3svh, 40px);
+  }
+  .campaigns .display {
+    font-size: min(var(--fs-40-96), max(2rem, 7svh));
+  }
+  .reel {
+    min-height: 0;
+    margin-block: clamp(12px, 3svh, 40px) 0;
+  }
+  .reel .reel__phone {
+    width: min(300px, calc((84svh - var(--nav-offset)) / 2.1));
+  }
+  .reel__item {
+    padding-block: clamp(10px, 2svh, 20px);
+  }
+  .reel__client {
+    font-size: min(var(--fs-20-24), max(1.0625rem, 3svh));
+  }
+}
+/* short laptop screens: drop the quoted line from the rows (it is on the phone anyway) */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .reel__line {
+    display: none;
+  }
+  .reel .reel__avatar {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* under 1024: still one screen. The phone first, centred and sized from the height left after the nav, the
+   title, the client tabs and the chip row; the list becomes three compact tabs (avatar + name), the chips one
+   scrollable row. */
 @media (max-width: 1023.98px) {
-  .desk {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 36px 16px;
-    align-items: start;
+  .campaigns.section-y {
+    height: 100svh;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: calc(var(--nav-offset) + 1svh) clamp(12px, 2.5svh, 32px);
   }
-  .desk__item--laptop {
-    grid-column: 1 / -1;
-    order: 1;
-    padding-inline: 5%;
+  .campaigns .display {
+    font-size: min(var(--fs-40-96), max(1.75rem, 5.6svh));
   }
-  .desk__item--feed {
-    order: 2;
+  .campaigns .placeholder-tag {
+    font-size: var(--fs-12);
   }
-  .desk__item--story {
-    order: 3;
+  .reel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(12px, 2svh, 24px);
+    margin-block: clamp(10px, 2svh, 24px) 0;
+    min-height: 0;
   }
-  .desk__item--tablet {
-    grid-column: 1 / -1;
-    order: 4;
-    width: min(70%, 420px);
+  .reel__stage {
+    order: -1;
     justify-self: center;
   }
-  .desk__item {
-    transform: none !important; /* no depth travel off desktop */
+  .reel .reel__phone {
+    width: min(78vw, 300px, calc((100svh - var(--nav-offset) - 370px) / 2.1));
   }
-  .desk__label {
-    font-size: var(--fs-11);
+  .reel__side {
+    gap: 12px;
+  }
+  .reel__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .reel__item {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .reel__item[aria-current]::before {
+    left: 20%;
+    right: 20%;
+    top: auto;
+    bottom: -1px;
+    width: auto;
+    height: 3px;
+  }
+  .reel .reel__avatar {
+    width: 32px;
+    height: 32px;
+  }
+  .reel__client {
+    font-size: var(--fs-13);
     letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .reel__meta,
+  .reel__line,
+  .reel__metric {
+    display: none;
+  }
+  .reel__text {
+    width: 100%;
+    justify-items: center;
+  }
+  .reel__foot {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+  .reel__foot > * {
+    flex: none;
   }
 }
 

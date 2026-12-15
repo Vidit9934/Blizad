@@ -1,144 +1,179 @@
-import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { motion, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion'
-import { LaptopDevice, PhoneDevice, TabletDevice, describe } from '@/components/proof/AdFrames'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { AdScreen, ClientAvatar, Phone, describe } from '@/components/proof/AdFrames'
 import { PlaceholderTag } from '@/components/PlaceholderTag'
-import { CAMPAIGNS, CHANNELS, type Campaign } from '@/content/campaigns'
-import { useMediaQuery, useStillsOnly } from '@/motion/useStillsOnly'
+import { CAMPAIGNS, CHANNELS } from '@/content/campaigns'
+import { useMediaQuery } from '@/motion/useStillsOnly'
 import { MQ } from '@/motion/MotionProvider'
 import { useSceneReveals } from '@/motion/useSceneReveals'
 import '@/components/proof/proof.css'
 import './market.css'
 
-const feed = CAMPAIGNS.find((c) => c.format === 'feed')
-const story = CAMPAIGNS.find((c) => c.format === 'story')
-const search = CAMPAIGNS.find((c) => c.format === 'search')
-
-/** Where each device sits on the desk (desktop ≥1024; % of the stage) and how far it travels with depth. */
-type Slot = 'tablet' | 'laptop' | 'feed' | 'story'
-const DEPTH: Record<Slot, number> = { tablet: 0.45, laptop: 0.7, feed: 1.15, story: 1.3 }
-
-function Device({ slot, c, label, children, px, py, scroll, active, setActive }: {
-  slot: Slot
-  c: Campaign
-  label: string
-  children: ReactNode
-  px: MotionValue<number>
-  py: MotionValue<number>
-  scroll: MotionValue<number>
-  active: Slot | null
-  setActive: (s: Slot | null) => void
-}) {
-  const d = DEPTH[slot]
-  // pointer depth (±14px × depth) plus scroll depth (±50px × depth); transform only
-  const x = useTransform(px, (v) => v * 14 * d)
-  const y = useTransform([py, scroll] as MotionValue<number>[], ([p, s]: number[]) => p * 10 * d + (0.5 - s) * 100 * d)
-  return (
-    <motion.figure
-      className={`desk__item desk__item--${slot}`}
-      style={{ x, y }}
-      data-active={active === slot || undefined}
-      data-dim={(active !== null && active !== slot) || undefined}
-      onPointerEnter={() => setActive(slot)}
-      onPointerLeave={() => setActive(null)}
-    >
-      <div className="desk__tilt">{children}</div>
-      <figcaption className="desk__label">
-        <span className="visually-hidden">{describe(c, label)}</span>
-        <span aria-hidden>
-          {c.client} <span className="text-subtle">/</span> {label}
-        </span>
-        {c.metric.confirmed && (
-          <span className="desk__metric">
-            {c.metric.value.value} <span className="text-muted">{c.metric.value.label}</span>
-          </span>
-        )}
-      </figcaption>
-    </motion.figure>
-  )
-}
+const N = CAMPAIGNS.length
 
 /**
- * "How we'd advertise you." while any campaign is unconfirmed, "Campaigns we've run." once all are real: one desk of devices instead of a sideways slide row (no pin: DESIGN.md allows one,
- * Builds). Laptop = the search ad, tablet = the landing page the feed ad leads to, two phones = Meta feed
- * and story. Words live inside the devices; outside them only the title and one "Sample ads" tag while any
- * campaign is unconfirmed. Desktop: depth on pointer and scroll (framer, transform only), hover brings a
- * device forward and names it. Touch, reduced motion and narrow screens: a static grid.
+ * "How we'd advertise you." while any campaign is unconfirmed, "Campaigns we've run." once all are real.
+ * A story reel: one upright phone plays the ads one at a time (feed post, story, mobile search) with story
+ * bars on top; a list beside it names each campaign (client, channel, goal, line) and jumps to it.
+ *
+ * Timing is CSS: the active bar fills over 5s (`reel-fill`) and its `animationend` advances the reel, so
+ * pausing is just `animation-play-state` (hover/focus inside the reel, `html.calm`, the pause button, and
+ * off-screen via `data-run`). Reduced motion: no fill animation, so no auto-advance; taps, arrows and the
+ * list still work. The first ad and every campaign's text are in the server HTML (AnimatePresence
+ * initial={false}: no inline opacity:0). framer owns the slide transition; nothing here uses GSAP.
  */
 export function Campaigns() {
   const scope = useRef<HTMLElement>(null)
-  const stage = useRef<HTMLDivElement>(null)
+  const reel = useRef<HTMLDivElement>(null)
   useSceneReveals(scope)
-  const stills = useStillsOnly()
-  const fine = useMediaQuery(MQ.pointer)
-  const [active, setActive] = useState<Slot | null>(null)
+  const reduced = useMediaQuery(MQ.reduced)
+  const [i, setI] = useState(0)
+  const [dir, setDir] = useState(1)
+  const [paused, setPaused] = useState(false)
+  const [inView, setInView] = useState(false)
 
-  const rawX = useMotionValue(0)
-  const rawY = useMotionValue(0)
-  const px = useSpring(rawX, { stiffness: 90, damping: 18, mass: 0.6 })
-  const py = useSpring(rawY, { stiffness: 90, damping: 18, mass: 0.6 })
-  const { scrollYProgress } = useScroll({ target: stage, offset: ['start end', 'end start'] })
-  const still = useMotionValue(0.5)
-  const scroll = stills ? still : scrollYProgress
+  // run the bar only while the reel is on screen
+  useEffect(() => {
+    const el = reel.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
-  const onMove = (e: PointerEvent) => {
-    if (!fine || stills) return
-    const r = stage.current?.getBoundingClientRect()
-    if (!r) return
-    rawX.set(((e.clientX - r.left) / r.width) * 2 - 1)
-    rawY.set(((e.clientY - r.top) / r.height) * 2 - 1)
+  /** Jump to one ad (list). */
+  const go = (next: number) => {
+    setDir(next > i ? 1 : -1)
+    setI(next)
   }
-  const onLeave = () => {
-    rawX.set(0)
-    rawY.set(0)
-    setActive(null)
+  /** Step from whatever is current (taps, arrows, the bar's animationend): functional, so a late event never uses a stale index. */
+  const step = (d: 1 | -1) => {
+    setDir(d)
+    setI((p) => (p + d + N) % N)
   }
-  const shared = { px, py, scroll, active, setActive }
-  const unconfirmed = CAMPAIGNS.some((c) => !c.confirmed)
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      step(1)
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      step(-1)
+    }
+  }
+
+  const c = CAMPAIGNS[i]
+  const unconfirmed = CAMPAIGNS.some((x) => !x.confirmed)
+  const slide = reduced ? 0 : 1
 
   return (
     <section ref={scope} data-storm="medium" id="campaigns" className="campaigns section-y" aria-labelledby="campaigns-title" data-product-screen>
       <div className="container-x flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <div>
-          <h2 id="campaigns-title" className="display" data-reveal="lines">
-            {unconfirmed ? 'How we’d advertise you.' : 'Campaigns we’ve run.'}
-          </h2>
-        </div>
+        <h2 id="campaigns-title" className="display" data-reveal="lines">
+          {unconfirmed ? 'How we’d advertise you.' : 'Campaigns we’ve run.'}
+        </h2>
         {unconfirmed && <PlaceholderTag label="Sample creatives" visitorFacing />}
       </div>
 
-      <div ref={stage} className="desk container-x" data-live={(!stills && fine) || undefined} onPointerMove={onMove} onPointerLeave={onLeave}>
-        {feed && (
-          <Device slot="tablet" c={feed} label="Landing page" {...shared}>
-            <TabletDevice c={feed} />
-          </Device>
-        )}
-        {search && (
-          <Device slot="laptop" c={search} label="Google search" {...shared}>
-            <LaptopDevice c={search} />
-          </Device>
-        )}
-        {feed && (
-          <Device slot="feed" c={feed} label="Meta feed" {...shared}>
-            <PhoneDevice c={feed} />
-          </Device>
-        )}
-        {story && (
-          <Device slot="story" c={story} label="Instagram story" {...shared}>
-            <PhoneDevice c={story} />
-          </Device>
-        )}
-      </div>
+      <div
+        ref={reel}
+        className="reel container-x"
+        data-run={(inView && !paused) || undefined}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Sample ads"
+        onKeyDown={onKey}
+      >
+        <div className="reel__side">
+          <ol className="reel__list">
+            {CAMPAIGNS.map((x, k) => (
+              <li key={x.id}>
+                <button
+                  type="button"
+                  className="reel__item"
+                  aria-current={k === i || undefined}
+                  aria-controls="reel-screen"
+                  onClick={() => go(k)}
+                >
+                  <ClientAvatar c={x} className="reel__avatar" />
+                  <span className="reel__text">
+                    <span className="reel__client">{x.client}</span>
+                    <span className="reel__meta">
+                      {x.channel} · {x.goal}
+                    </span>
+                    <span className="reel__line">“{x.headline}”</span>
+                    {x.metric.confirmed && (
+                      <span className="reel__metric">
+                        {x.metric.value.value} <span className="text-muted">{x.metric.value.label}</span>
+                      </span>
+                    )}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className="reel__foot">
+            <button type="button" className="reel__pause" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+                {paused ? <path d="M3 1.5v11l9-5.5z" fill="currentColor" /> : <path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor" />}
+              </svg>
+              {paused ? 'Play ads' : 'Pause ads'}
+            </button>
+            {CHANNELS.map((ch) => (
+              <a
+                key={ch.label}
+                href={ch.href}
+                className="campaigns__channel rounded-full border border-line px-4 py-2 text-sm text-muted no-underline transition-colors hover:border-line-strong hover:text-fg"
+              >
+                {ch.label}
+              </a>
+            ))}
+          </div>
+        </div>
 
-      <div className="container-x flex flex-wrap gap-2">
-        {CHANNELS.map((ch) => (
-          <a
-            key={ch.label}
-            href={ch.href}
-            className="campaigns__channel rounded-full border border-line px-4 py-2 text-sm text-muted no-underline transition-colors hover:border-line-strong hover:text-fg"
-          >
-            {ch.label}
-          </a>
-        ))}
+        <div className="reel__stage">
+          <Phone className="reel__phone">
+            <div id="reel-screen" className="absolute inset-0" aria-live={paused ? 'polite' : 'off'}>
+              <AnimatePresence initial={false} mode="popLayout" custom={dir}>
+                <motion.div
+                  key={c.id}
+                  className="absolute inset-0"
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${i + 1} of ${N}: ${describe(c)}`}
+                  custom={dir}
+                  variants={{
+                    enter: (d: number) => ({ x: `${d * 30 * slide}%`, opacity: 0 }),
+                    center: { x: '0%', opacity: 1 },
+                    exit: (d: number) => ({ x: `${d * -30 * slide}%`, opacity: 0 }),
+                  }}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: reduced ? 0.01 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <AdScreen c={c} />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* story bars: past ads full, the active one fills over 5s (CSS), later ones empty */}
+            <div className="reel__bars" aria-hidden>
+              {CAMPAIGNS.map((x, k) => (
+                <span key={x.id} className="reel__bar">
+                  <span
+                    key={k === i ? `${x.id}-${i}` : x.id}
+                    className={k === i ? 'reel__fill reel__fill--active' : k < i ? 'reel__fill reel__fill--done' : 'reel__fill'}
+                    onAnimationEnd={k === i ? () => step(1) : undefined}
+                  />
+                </span>
+              ))}
+            </div>
+
+            {/* tap zones, as in a story viewer */}
+            <button type="button" className="reel__tap reel__tap--prev" aria-label="Previous ad" onClick={() => step(-1)} />
+            <button type="button" className="reel__tap reel__tap--next" aria-label="Next ad" onClick={() => step(1)} />
+          </Phone>
+        </div>
       </div>
     </section>
   )
