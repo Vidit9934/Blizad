@@ -1,11 +1,6 @@
 /** All copy for the /website-builder tool page. Components render this; they never hard-code claims. */
 
 export const builderCopy = {
-  title: 'Describe it. Watch it get built.',
-  line: 'Tell us about your business in a few lines. Your one-page site appears here.',
-  seoTitle: 'Website Builder: describe your business and see a live site',
-  seoDescription:
-    'Describe your business in a few lines and the BlizAd website builder drafts a one-page site you can preview right here.',
   label: 'What does your business do?',
   hint: 'Who you serve, where, and the feel you want.',
   placeholder: 'Example: a boutique wedding photographer in Chennai, warm and cinematic',

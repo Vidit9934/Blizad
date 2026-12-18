@@ -1,21 +1,24 @@
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
-import { Seo, breadcrumbLd } from '../components/Seo'
+import { Seo, breadcrumbLd, faqLd } from '../components/Seo'
+import { pageCopy } from '../content/pageCopy'
 import { builds, techIcon } from '../content/builds'
 import { serviceGroups } from '../content/services'
 import { track } from '../lib/track'
 import { PageHero, PageSection } from './PageHero'
+import { PageProse } from './PageProse'
 
 export function Component() {
+  const copy = pageCopy.work
   return (
     <>
       <Seo
-        title="Work: platforms we've engineered"
-        description="TuneFry, My Life Choices and SCDM Accelerator: music distribution, a personalised wellness marketplace and a hackathon platform, engineered by BlizAd co-founder Vidit Vaibhav."
+        title={copy.seoTitle}
+        description={copy.description}
         path="/work"
-        jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Work', path: '/work' }])]}
+        jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Work', path: '/work' }]), faqLd(copy.faqs)]}
       />
-      <PageHero title="The work behind the momentum." line="Live products with real users, engineered end to end." />
+      <PageHero title={copy.h1} line={copy.line} />
 
       {builds.map((build, index) => (
         <PageSection key={build.id} labelledBy={`case-${build.id}`}>
@@ -82,6 +85,7 @@ export function Component() {
           </div>
         </div>
       </PageSection>
+      <PageProse copy={copy} />
     </>
   )
 }

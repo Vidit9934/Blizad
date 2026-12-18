@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Seo, breadcrumbLd } from '../components/Seo'
+import { Seo, breadcrumbLd, faqLd } from '../components/Seo'
+import { pageCopy } from '../content/pageCopy'
 import { Turnstile } from '../components/Turnstile'
 import { MAX_BRIEF, MIN_BRIEF, builderCopy as copy, exampleBriefs, stageLabels } from '../content/websiteBuilder'
 import { services } from '../content/services'
@@ -8,8 +9,10 @@ import { TURNSTILE_SITE_KEY, STAGES, builderEnabled } from '../lib/builder'
 import { scrollToPanel } from '../lib/scrollToPanel'
 import { useGeneration } from '../lib/useGeneration'
 import { PageHero, PageSection } from './PageHero'
+import { PageProse } from './PageProse'
 import './website-builder.css'
 
+const prose = pageCopy['website-builder']
 const buildService = services.find((service) => service.slug === 'web-development')?.name ?? ''
 const contactHref = `/contact?type=project${buildService ? `&service=${encodeURIComponent(buildService)}` : ''}`
 
@@ -81,12 +84,12 @@ export function Component() {
   return (
     <>
       <Seo
-        title={copy.seoTitle}
-        description={copy.seoDescription}
+        title={prose.seoTitle}
+        description={prose.description}
         path="/website-builder"
-        jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Website Builder', path: '/website-builder' }])]}
+        jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Website Builder', path: '/website-builder' }]), faqLd(prose.faqs)]}
       />
-      <PageHero title={copy.title} line={copy.line} />
+      <PageHero title={prose.h1} line={prose.line} />
 
       <PageSection labelledBy="builder-title">
         <div className="shell shell--wide builder">
@@ -272,6 +275,7 @@ export function Component() {
           )}
         </div>
       </PageSection>
+      <PageProse copy={prose} />
     </>
   )
 }

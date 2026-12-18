@@ -1,9 +1,11 @@
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
-import { Seo, breadcrumbLd } from '../components/Seo'
+import { Seo, breadcrumbLd, faqLd } from '../components/Seo'
+import { pageCopy } from '../content/pageCopy'
 import { serviceGroups, servicesInGroup } from '../content/services'
 import { PageHero, PageSection } from './PageHero'
+import { PageProse } from './PageProse'
 
 /** Positions the hover-preview card at the pointer via CSS custom properties — a style-only
  * event handler, never a render-time DOM read, so it stays safe under Node prerendering. */
@@ -14,16 +16,17 @@ function trackPointer(event: ReactMouseEvent<HTMLElement>) {
 }
 
 export function Component() {
+  const copy = pageCopy.services
   let ordinal = 0
   return (
     <>
       <Seo
-        title="Services: marketing, SEO, GEO, AEO, development and hosting"
-        description="Every BlizAd service in one place: performance marketing, Meta, Google and LinkedIn ads, social, influencer, SEO, GEO and AEO, full-stack development and managed hosting."
+        title={copy.seoTitle}
+        description={copy.description}
         path="/services"
-        jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }])]}
+        jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }]), faqLd(copy.faqs)]}
       />
-      <PageHero title="Expertise that works together." line="Marketing, search, software and hosting, planned as one system by one team." />
+      <PageHero title={copy.h1} line={copy.line} />
       {serviceGroups.map((group) => (
         <PageSection key={group.id} id={group.id} className="group-block" labelledBy={`group-${group.id}`}>
           <div className="shell shell--wide">
@@ -57,6 +60,7 @@ export function Component() {
           </div>
         </PageSection>
       ))}
+      <PageProse copy={copy} />
     </>
   )
 }

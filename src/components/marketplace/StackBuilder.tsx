@@ -20,7 +20,6 @@ const SCENES: Scene[] = [
       { id: 'linkedin-ads', why: 'Reach heads of ops at target accounts' },
       { id: 'google-ads', why: "Capture high-intent 'software for…' searches" },
       { id: 'website-care', why: 'Faster pages, better demo conversion' },
-      { id: 'blizad-hub', why: 'Every lead replied to quickly' },
     ],
   },
   {

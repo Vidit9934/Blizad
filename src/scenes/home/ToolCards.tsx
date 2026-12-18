@@ -12,7 +12,7 @@ function Status({ live }: { live: boolean }) {
 }
 
 /**
- * The three tools (round 3): every card says honestly whether it is live. The builder is live only when the page can
+ * The tools: every card says honestly whether it is live. The builder is live only when the page can
  * actually build (`builderEnabled`, the same check /website-builder uses); otherwise its CTA is the waitlist, never a
  * link to a "switching on soon" page. The "what you get" lists are each offering's `includes` (offerings.ts).
  * Phase 4: no longer its own home section; the marketplace shelf renders it as its Tools aisle (under All and Tools).
@@ -28,7 +28,7 @@ export function ToolCards() {
         <article className="tool-card glass" id="website-builder">
           <Status live={builderEnabled} />
           <h3 className="display-sm">BlizAd Website Builder</h3>
-          <p className="mt-3 text-muted">Describe your business in one sentence; get a studio-grade website, designed, written and animated.</p>
+          <p className="mt-3 text-muted">Describe your business in a few lines and preview a clean landing page design. Free for now.</p>
           <a
             href={builderEnabled ? builderUrl : waitlist('BlizAd Website Builder')}
             data-cursor="Open"
@@ -41,7 +41,7 @@ export function ToolCards() {
         <article className="tool-card glass" id="growth-audit">
           <Status live />
           <h3 className="display-sm">Growth Audit</h3>
-          <p className="mt-3 text-muted">Paste your website. Get a clear list of what is costing you customers.</p>
+          <p className="mt-3 text-muted">Send your website. We review it by hand, free, and reply in 2–3 days with what to fix first.</p>
           <ul className="tool-list" role="list" aria-label="What you get">
             {includes('growth-audit').map((item) => (
               <li key={item}>{item}</li>
@@ -60,24 +60,11 @@ export function ToolCards() {
               className="ml-4 h-12 min-w-0 flex-1 bg-transparent font-sans text-sm text-fg placeholder:text-subtle"
             />
             <button type="submit" className="h-12 shrink-0 rounded-btn bg-accent px-5 text-sm font-medium text-accent-fg hover:brightness-110">
-              Run audit
+              Request audit
             </button>
           </form>
         </article>
 
-        <article className="tool-card glass" id="blizad-hub">
-          <Status live={false} />
-          <h3 className="display-sm">BlizAd Hub</h3>
-          <p className="mt-3 text-muted">Every lead, reply and follow-up in one place, built for how we already work with you.</p>
-          <ol className="hub-steps mt-6" role="list">
-            <li>Lead comes in</li>
-            <li>Auto-reply</li>
-            <li>Follow-up on time</li>
-          </ol>
-          <a href={waitlist('BlizAd Hub')} className="btn btn--glass no-underline mt-6">
-            Join the waitlist
-          </a>
-        </article>
       </div>
     </div>
   )

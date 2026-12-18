@@ -37,7 +37,6 @@ export const OFFERING_ICONS: Record<string, IconName> = {
   hosting: 'database',
   'website-builder': 'ship',
   'growth-audit': 'score',
-  'blizad-hub': 'workflow',
 }
 
 export const AISLES: Record<Aisle, { label: string; text: string; stripe: string; blurb: string; hex: string }> = {
@@ -95,15 +94,12 @@ const RAW: Offering[] = [
     includes: ['Managed hosting + SSL', 'Uptime monitoring', 'Backups & security'], goals: ['speed'],
     keywords: ['hosting', 'server', 'down', 'uptime', 'fast', 'secure', 'ssl', 'domain'], status: live(), href: '/tech#hosting' },
 
-  { id: 'website-builder', aisle: 'tools', name: 'BlizAd Website Builder', outcome: 'Describe your business; get a studio-grade site in minutes.',
-    includes: ['8 design styles', 'AI-written copy', 'Edit by chatting'], goals: ['launch', 'found'],
+  { id: 'website-builder', aisle: 'tools', name: 'BlizAd Website Builder', outcome: 'Describe your business; preview a landing page design. Free for now.',
+    includes: ['8 design styles', 'AI-written copy', 'One-page design preview'], goals: ['launch', 'found'],
     keywords: ['website', 'builder', 'site', 'quick', 'diy', 'cheap', 'ai', 'launch'], status: { value: 'beta', confirmed: false }, href: '/website-builder' },
-  { id: 'growth-audit', aisle: 'tools', name: 'Growth Audit', outcome: "Paste your URL. See what's costing you customers.",
+  { id: 'growth-audit', aisle: 'tools', name: 'Growth Audit', outcome: 'Send your website. We review it by hand, free, and reply in 2–3 days.',
     includes: ['Speed + SEO check', 'Tracking check', 'Prioritised fixes'], goals: ['found', 'speed', 'leads'],
     keywords: ['audit', 'check', 'review', 'why', 'traffic', 'slow', 'seo'], status: live(), href: '/tools#growth-audit' },
-  { id: 'blizad-hub', aisle: 'tools', name: 'BlizAd Hub (CRM)', outcome: 'Every lead, reply and follow-up in one place.',
-    includes: ['Lead inbox', 'Auto-replies', 'Pipeline view'], goals: ['leads', 'sales'],
-    keywords: ['crm', 'leads', 'follow', 'pipeline', 'whatsapp', 'reply', 'manage'], status: { value: 'soon', confirmed: false }, href: '/tools#blizad-hub' },
 ]
 
 export const OFFERINGS: Offering[] = RAW.map(cover)
